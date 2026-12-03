@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Balloon & Temperature Experiment</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--text:#1d2733;--muted:#5b6b7c;--line:#d5dde6;--accent:#2b6fd6;--hot:#e0562b;--cold:#2b9ad6;--glass:#9fb4c8;--balloon:#e8506a;--ok:#2e9e5b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--glass:#6d849b;--balloon:#ff6f86}}
+:root[data-theme="dark"]{--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--glass:#6d849b;--balloon:#ff6f86}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:16px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+h2{font-size:1.05rem;margin:0 0 8px}
+.temps{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.t.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.primary{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+.status{min-height:1.4em;color:var(--muted);margin:6px 0}
+svg{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+.read{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.big{font-size:1.6rem;font-weight:700;color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+td button{padding:2px 8px;font-size:.85rem}
+.empty{color:var(--muted);font-size:.9rem;padding:6px 0}
+.bars{display:flex;gap:14px;align-items:flex-end;height:150px;margin-top:6px;border-bottom:2px solid var(--line);padding:0 8px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar div{width:100%;border-radius:6px 6px 0 0;min-height:0;transition:height .3s}
+.bar span{font-size:.8rem;color:var(--muted);margin-bottom:2px}
+.lab{display:flex;gap:14px;padding:0 8px}
+.lab div{flex:1;text-align:center;font-size:.85rem;color:var(--muted);margin-top:3px}
+ol{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.tip{font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🎈 Balloon &amp; Temperature Lab</h1>
+  <p class="sub">Does the air inside a bottle take up more space when it is warmer? Place the bottle in each beaker, then measure the balloon.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Choose a water bath</h2>
+      <div class="temps" id="temps">
+        <button class="t" data-t="1">❄️ 1 °C</button>
+        <button class="t active" data-t="20">💧 20 °C</button>
+        <button class="t" data-t="60">🔥 60 °C</button>
+      </div>
+      <div class="status" id="status">Bottle is at room temperature (20 °C). Pick a bath to start.</div>
+
+      <svg id="scene" viewBox="0 0 640 490" role="img" aria-label="Bottle with balloon in a beaker of water and a ruler for measuring">
+        <rect x="0" y="0" width="640" height="26" fill="var(--card)"/>
+        <g id="ruler" stroke="var(--muted)" fill="var(--muted)" font-size="11" text-anchor="middle"></g>
+        <line x1="0" y1="26" x2="640" y2="26" stroke="var(--muted)"/>
+        <!-- beaker -->
+        <rect id="water" x="200" y="350" width="240" height="120" fill="#7cc4e8" opacity=".75"/>
+        <g id="ice"></g>
+        <path d="M200 310 V470 H440 V310" fill="none" stroke="var(--glass)" stroke-width="4" stroke-linejoin="round"/>
+        <g stroke="var(--glass)" stroke-width="1.5" font-size="10" fill="var(--glass)"><line x1="200" y1="350" x2="215" y2="350"/><line x1="200" y1="390" x2="215" y2="390"/><line x1="200" y1="430" x2="215" y2="430"/></g>
+        <!-- bottle -->
+        <path d="M305 275 H335 V305 Q335 320 365 335 V455 Q365 462 358 462 H282 Q275 462 275 455 V335 Q305 320 305 305 Z" fill="var(--glass)" fill-opacity=".25" stroke="var(--glass)" stroke-width="3"/>
+        <!-- balloon -->
+        <ellipse id="balloon" cx="320" cy="215" rx="60" ry="60" fill="var(--balloon)" fill-opacity=".9"/>
+        <ellipse id="shine" cx="300" cy="190" rx="10" ry="16" fill="#fff" opacity=".35" transform="rotate(30 300 190)"/>
+        <path d="M308 276 L312 262 H328 L332 276 Z" fill="var(--balloon)"/>
+        <!-- thermometer label -->
+        <rect x="455" y="360" width="90" height="38" rx="8" fill="var(--card)" stroke="var(--line)"/>
+        <text id="thermo" x="500" y="385" text-anchor="middle" font-size="20" font-weight="700" fill="var(--text)">20 °C</text>
+        <!-- measuring markers -->
+        <g id="m1" data-h="1" tabindex="0" role="slider" aria-label="Left measuring line" style="cursor:ew-resize">
+          <rect class="hit" x="-14" y="26" width="28" height="464" fill="transparent"/>
+          <line x1="0" y1="26" x2="0" y2="490" stroke="var(--hot)" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="0" cy="40" r="9" fill="var(--hot)"/>
+        </g>
+        <g id="m2" data-h="2" tabindex="0" role="slider" aria-label="Right measuring line" style="cursor:ew-resize">
+          <rect class="hit" x="-14" y="26" width="28" height="464" fill="transparent"/>
+          <line x1="0" y1="26" x2="0" y2="490" stroke="var(--accent)" stroke-width="2" stroke-dasharray="6 4"/>
+          <circle cx="0" cy="40" r="9" fill="var(--accent)"/>
+        </g>
+      </svg>
+      <div class="tip">2. Drag the <b style="color:var(--hot)">red</b> and <b style="color:var(--accent)">blue</b> lines so they just touch the widest part of the balloon. (Tip: tap a line, then use ← → keys for fine control.)</div>
+      <div class="read">
+        <div>Balloon width: <span class="big" id="width">0.0 cm</span></div>
+        <button class="primary" id="rec" disabled>📝 Record measurement</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <h2>3. Your measurements</h2>
+        <table>
+          <thead><tr><th>Trial</th><th>Temp (°C)</th><th>Width (cm)</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty">No measurements yet. Do each temperature at least twice!</div>
+        <div style="margin-top:8px"><button id="clear">Clear all</button></div>
+      </div>
+      <div class="card">
+        <h2>Think about it</h2>
+        <ol>
+          <li>What happened to the balloon as the water got warmer?</li>
+          <li>Why might your repeat measurements be a little different?</li>
+          <li>What do you think the air particles inside the bottle are doing at 60 °C compared with 1 °C?</li>
+        </ol>
+        <p class="tip">Note: this model exaggerates the size change so it is easy to see.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SC = 30, X0 = 20, BASE_Y = 275;
+const SIZES = {1: 5.0, 20: 6.2, 60: 8.0};
+const COLORS = {1: "#9fd8f0", 20: "#7cc4e8", 60: "#f4a27a"};
+const $ = id => document.getElementById(id);
+let temp = 20, curD = SIZES[20], trueD = SIZES[20], ready = true, anim = null;
+let mx = {1: 140, 2: 260};
+let data = [], nextId = 1, drag = null;
+
+// ruler
+(function(){
+  let s = "";
+  for (let i = 0; i <= 640 - X0; i += 3) {
+    const x = X0 + i, mm = i / 3;
+    const h = mm % 10 === 0 ? 14 : (mm % 5 === 0 ? 9 : 5);
+    s += `<line x1="${x}" y1="0" x2="${x}" y2="${h}"/>`;
+    if (mm % 10 === 0 && x < 630) s += `<text x="${x}" y="25" stroke="none">${mm/10}</text>`;
+  }
+  $("ruler").innerHTML = s;
+})();
+
+function drawBalloon(){
+  const r = curD * SC / 2;
+  const b = $("balloon");
+  b.setAttribute("rx", r); b.setAttribute("ry", r * 1.08);
+  b.setAttribute("cy", BASE_Y - 12 - r * 1.08);
+  const sh = $("shine");
+  const cy = BASE_Y - 12 - r * 1.08;
+  sh.setAttribute("cx", 320 - r * .45); sh.setAttribute("cy", cy - r * .4);
+  sh.setAttribute("rx", r * .12); sh.setAttribute("ry", r * .2);
+  sh.setAttribute("transform", `rotate(30 ${320 - r * .45} ${cy - r * .4})`);
+}
+function drawMarkers(){
+  $("m1").setAttribute("transform", `translate(${mx[1]} 0)`);
+  $("m2").setAttribute("transform", `translate(${mx[2]} 0)`);
+  const w = Math.abs(mx[2] - mx[1]) / SC;
+  $("width").textContent = w.toFixed(1) + " cm";
+  $("rec").disabled = !ready || w < 0.2;
+}
+function setTemp(t){
+  temp = t;
+  document.querySelectorAll(".t").forEach(b => b.classList.toggle("active", +b.dataset.t === t));
+  $("water").setAttribute("fill", COLORS[t]);
+  $("thermo").textContent = t + " °C";
+  $("ice").innerHTML = t === 1
+    ? '<rect x="225" y="352" width="26" height="22" rx="4" fill="#fff" opacity=".7"/><rect x="385" y="356" width="24" height="20" rx="4" fill="#fff" opacity=".7"/><rect x="395" y="400" width="22" height="18" rx="4" fill="#fff" opacity=".6"/>' : "";
+  trueD = Math.round((SIZES[t] + (Math.random() - .5) * .9) * 100) / 100;
+  ready = false; drawMarkers();
+  $("status").textContent = t < 20 ? "❄️ Cooling the air in the bottle… wait for the balloon to settle."
+    : t > 20 ? "🔥 Warming the air in the bottle… wait for the balloon to settle."
+    : "Bottle is warming/cooling to 20 °C…";
+  const from = curD, t0 = performance.now(), dur = 3000;
+  cancelAnimationFrame(anim);
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    curD = from + (trueD - from) * e; drawBalloon();
+    if (p < 1) anim = requestAnimationFrame(step);
+    else { ready = true; $("status").textContent = "✅ The balloon has settled. Measure its width now!"; drawMarkers(); }
+  };
+  anim = requestAnimationFrame(step);
+}
+document.querySelectorAll(".t").forEach(b => b.onclick = () => setTemp(+b.dataset.t));
+
+// dragging
+const svg = $("scene");
+function svgX(e){
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+  return pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+}
+const snap = x => Math.max(X0, Math.min(620, Math.round((x - X0) / 3) * 3 + X0));
+svg.addEventListener("pointerdown", e => {
+  const g = e.target.closest("[data-h]");
+  if (g) { drag = g.dataset.h; g.focus(); svg.setPointerCapture(e.pointerId); e.preventDefault(); }
+});
+svg.addEventListener("pointermove", e => { if (drag) { mx[drag] = snap(svgX(e)); drawMarkers(); } });
+svg.addEventListener("pointerup", () => drag = null);
+svg.addEventListener("pointercancel", () => drag = null);
+["m1","m2"].forEach(id => $(id).addEventListener("keydown", e => {
+  const k = id === "m1" ? 1 : 2;
+  if (e.key === "ArrowLeft") { mx[k] = snap(mx[k] - 3); drawMarkers(); e.preventDefault(); }
+  if (e.key === "ArrowRight") { mx[k] = snap(mx[k] + 3); drawMarkers(); e.preventDefault(); }
+}));
+
+// data
+$("rec").onclick = () => {
+  const w = Math.round(Math.abs(mx[2] - mx[1]) / SC * 10) / 10;
+  data.push({id: nextId++, t: temp, w}); render();
+};
+$("clear").onclick = () => { data = []; nextId = 1; render(); };
+function render(){
+  $("rows").innerHTML = data.map((d, i) => `<tr><td>${i + 1}</td><td>${d.t}</td><td>${d.w.toFixed(1)}</td><td><button data-del="${d.id}" aria-label="Delete trial ${i + 1}">✕</button></td></tr>`).join("");
+  $("empty").style.display = data.length ? "none" : "block";
+  $("rows").querySelectorAll("[data-del]").forEach(b => b.onclick = () => { data = data.filter(d => d.id !== +b.dataset.del); render(); });
+}
+
+$("water").setAttribute("fill", COLORS[20]);
+drawBalloon(); drawMarkers(); render();
+</script>
+</body>
+</html>
