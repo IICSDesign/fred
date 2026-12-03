@@ -20,10 +20,11 @@ h1{font-size:1.5rem;margin:0 0 4px}
 h2{font-size:1.05rem;margin:0 0 8px}
 .ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .ctrl label{color:var(--muted);font-size:.9rem}
-select,button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+select,button,input{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:not-allowed}
 button.primary{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+input[type=number]{width:76px;cursor:text}
 .badge{font-weight:700;padding:6px 12px;border-radius:999px;background:var(--accent);color:#fff}
 .status{min-height:1.4em;color:var(--muted);margin:4px 0 10px}
 .beakers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -59,6 +60,7 @@ li{margin:4px 0}
       <button id="next" disabled>Next trial ➜</button>
       <button id="redo" disabled>↺ Redo this trial</button>
     </div>
+    <div class="ctrl"><b>Water temperatures:</b><label>Beaker 1 <input type="number" id="tp0" min="0" max="90" step="1" value="1"> °C</label><label>Beaker 2 <input type="number" id="tp1" min="0" max="90" step="1" value="20"> °C</label><label>Beaker 3 <input type="number" id="tp2" min="0" max="90" step="1" value="60"> °C</label><span class="tip">Choose 0–90 °C before adding the colouring.</span></div>
     <div class="status" id="status"></div>
 
     <div class="beakers" id="beakers"></div>
@@ -69,7 +71,7 @@ li{margin:4px 0}
     <div class="card">
       <h2>Your measurements (time in seconds)</h2>
       <table>
-        <thead><tr><th>Trial</th><th>1 °C</th><th>20 °C</th><th>60 °C</th></tr></thead>
+        <thead><tr><th>Trial</th><th>Beaker 1</th><th>Beaker 2</th><th>Beaker 3</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <div style="margin-top:10px"><button id="clear">Clear all</button></div>
@@ -87,7 +89,8 @@ li{margin:4px 0}
 </div>
 
 <script>
-const TEMPS = [1, 20, 60], BASE = [240, 120, 50];
+const TEMPS = [1, 20, 60];
+const baseTime = t => 246 * Math.exp(-0.0266 * t);
 const DYES = [[220,40,50],[40,90,220],[40,170,80],[240,200,30]];
 const W = 220, H = 300, WX = 24, WY = 60, WW = 172, WH = 216;
 const $ = id => document.getElementById(id);
@@ -102,7 +105,7 @@ let results = [[null,null,null],[null,null,null],[null,null,null]];
 let cvs = [], ctxs = [], timers = [], btns = [], cards = [];
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 
-$("beakers").innerHTML = TEMPS.map((t, i) => `<div class="bk" id="bk${i}"><h3>${t === 1 ? "❄️" : t === 60 ? "🔥" : "💧"} ${t} °C</h3><canvas width="${W*dpr}" height="${H*dpr}"></canvas><div class="timer" id="tm${i}">0 s</div><button id="sb${i}" disabled>⏹ Colour changed!</button></div>`).join("");
+$("beakers").innerHTML = TEMPS.map((t, i) => `<div class="bk" id="bk${i}"><h3 id="hd${i}"></h3><canvas width="${W*dpr}" height="${H*dpr}"></canvas><div class="timer" id="tm${i}">0 s</div><button id="sb${i}" disabled>⏹ Colour changed!</button></div>`).join("");
 TEMPS.forEach((_, i) => {
   const c = document.querySelector(`#bk${i} canvas`);
   const x = c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
@@ -119,14 +122,14 @@ function makeBlobs(){
 }
 function start(){
   if (phase !== "idle") return;
-  T = BASE.map(b => b * (0.8 + Math.random() * .4));
+  T = TEMPS.map(t => baseTime(t) * (0.8 + Math.random() * .4));
   blobs = [makeBlobs(), makeBlobs(), makeBlobs()];
   stopped = [null,null,null]; simT = 0; dropT = 0; phase = "drop";
   ui();
 }
 function stopBeaker(i){
   if (phase !== "run" || stopped[i] !== null) return;
-  stopped[i] = simT; results[trial-1][i] = Math.round(simT);
+  stopped[i] = simT; results[trial-1][i] = {s: Math.round(simT), t: TEMPS[i]};
   if (stopped.every(s => s !== null)) phase = "done";
   ui(); renderTable();
 }
@@ -144,15 +147,16 @@ function ui(){
     idle: "Press “Add food colouring” to drop colour into all three beakers.",
     drop: "💧 Adding the food colouring…",
     run: "⏱ Timers are running. Press stop on each beaker when its water has fully changed colour.",
-    done: trial < 3 ? "✅ Trial complete! Press “Next trial” when you are ready." : "✅ All 3 trials complete! Look at your results table."
+    done: trial < 3 ? "✅ Trial complete! Press “Next trial” when you are ready." : "✅ All 3 trials complete! Look at your results table. Press “Clear all” to try new temperatures."
   };
   if (phase === "idle" && trial === 3 && results[2].every(r => r !== null)) $("status").textContent = msgs.done;
   else $("status").textContent = msgs[phase];
   btns.forEach((b, i) => b.disabled = !(phase === "run" && stopped[i] === null));
+  [0,1,2].forEach(i => $("tp" + i).disabled = phase !== "idle");
   cards.forEach((c, i) => c.classList.toggle("stopped", stopped[i] !== null));
 }
 function renderTable(){
-  $("rows").innerHTML = results.map((r, k) => `<tr class="${k + 1 === trial ? "cur" : ""}"><td>Trial ${k + 1}</td>${r.map(v => `<td>${v === null ? "–" : v}</td>`).join("")}</tr>`).join("");
+  $("rows").innerHTML = results.map((r, k) => `<tr class="${k + 1 === trial ? "cur" : ""}"><td>Trial ${k + 1}</td>${r.map(v => `<td>${v === null ? "–" : v.s + " s <small>(" + v.t + " °C)</small>"}</td>`).join("")}</tr>`).join("");
 }
 
 function draw(i, now){
@@ -180,7 +184,7 @@ function draw(i, now){
     x.restore();
   }
   // ice
-  if (TEMPS[i] === 1) {
+  if (TEMPS[i] <= 5) {
     x.fillStyle = "rgba(255,255,255,.75)"; x.strokeStyle = "rgba(150,200,230,.9)";
     [[40,0],[92,1.5],[146,3]].forEach(([ix, ph]) => {
       const iy = WY - 8 + Math.sin(now / 900 + ph) * 3;
@@ -188,7 +192,7 @@ function draw(i, now){
     });
   }
   // steam
-  if (TEMPS[i] === 60) {
+  if (TEMPS[i] >= 45) {
     x.strokeStyle = muted; x.globalAlpha = .45; x.lineWidth = 2;
     for (let k = 0; k < 3; k++) {
       x.beginPath();
@@ -222,7 +226,16 @@ function frame(now){
   }
   requestAnimationFrame(frame);
 }
-ui(); renderTable(); requestAnimationFrame(frame);
+function icon(t){ return t <= 5 ? "❄️" : t >= 45 ? "🔥" : "💧"; }
+function updateHeads(){ TEMPS.forEach((t, i) => { $("hd" + i).textContent = icon(t) + " " + t + " °C"; }); }
+[0,1,2].forEach(i => {
+  const el = $("tp" + i);
+  el.addEventListener("change", () => {
+    let v = Math.round(parseFloat(el.value)); if (isNaN(v)) v = TEMPS[i];
+    v = clamp(v, 0, 90); el.value = v; TEMPS[i] = v; updateHeads();
+  });
+});
+updateHeads(); ui(); renderTable(); requestAnimationFrame(frame);
 </script>
 </body>
 </html>
