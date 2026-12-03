@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Food Colouring &amp; Temperature Lab</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--text:#1d2733;--muted:#5b6b7c;--line:#d5dde6;--accent:#2b6fd6;--hot:#e0562b;--cold:#2b9ad6;--glass:#7f97ae;--ok:#2e9e5b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--glass:#8aa3bb}}
+:root[data-theme="dark"]{--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--glass:#8aa3bb}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:16px}
+.wrap{max-width:980px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+h2{font-size:1.05rem;margin:0 0 8px}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.ctrl label{color:var(--muted);font-size:.9rem}
+select,button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:8px 12px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+.badge{font-weight:700;padding:6px 12px;border-radius:999px;background:var(--accent);color:#fff}
+.status{min-height:1.4em;color:var(--muted);margin:4px 0 10px}
+.beakers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bk{text-align:center}
+.bk h3{margin:0;font-size:1.1rem}
+.bk canvas{width:100%;height:auto;display:block;margin:4px 0}
+.timer{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bk.stopped .timer{color:var(--ok)}
+.bk button{width:100%;margin-top:6px;padding:8px 6px;font-size:.9rem}
+.lower{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media(max-width:760px){.lower{grid-template-columns:1fr}.timer{font-size:1.15rem}.bk button{font-size:.8rem}}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:center;padding:7px 4px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.9rem}
+td:first-child,th:first-child{text-align:left}
+tr.cur td{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+ol{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.tip{font-size:.9rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🧪 Food Colouring &amp; Temperature Lab</h1>
+  <p class="sub">Does food colouring spread faster in hot or cold water? Three beakers of 300 mL water run at the same time. The experiment is sped up so you don’t have to wait.</p>
+
+  <div class="card">
+    <div class="ctrl">
+      <span class="badge" id="trialBadge">Trial 1 of 3</span>
+      <label>Dye colour <select id="dye"><option value="0">Red</option><option value="1">Blue</option><option value="2">Green</option><option value="3">Yellow</option></select></label>
+      <label>Speed <select id="speed"><option value="5">5× faster</option><option value="10" selected>10× faster</option><option value="20">20× faster</option></select></label>
+      <button class="primary" id="start">💧 Add food colouring</button>
+      <button id="next" disabled>Next trial ➜</button>
+      <button id="redo" disabled>↺ Redo this trial</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <div class="beakers" id="beakers"></div>
+    <p class="tip" style="margin-bottom:0">Watch each beaker. When you think the water has <b>changed colour all the way through</b>, press its stop button. The time shown is the sped-up experiment time in seconds.</p>
+  </div>
+
+  <div class="lower">
+    <div class="card">
+      <h2>Your measurements (time in seconds)</h2>
+      <table>
+        <thead><tr><th>Trial</th><th>1 °C</th><th>20 °C</th><th>60 °C</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div style="margin-top:10px"><button id="clear">Clear all</button></div>
+    </div>
+    <div class="card">
+      <h2>Think about it</h2>
+      <ol>
+        <li>In which beaker did the colour spread fastest? Slowest?</li>
+        <li>Why might your three trials give different times?</li>
+        <li>What do you think the water particles are doing in hot water compared with cold water?</li>
+      </ol>
+      <p class="tip">Note: this is a model of the experiment, with times adjusted so the results are easy to compare.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+const TEMPS = [1, 20, 60], BASE = [240, 120, 50];
+const DYES = [[220,40,50],[40,90,220],[40,170,80],[240,200,30]];
+const W = 220, H = 300, WX = 24, WY = 60, WW = 172, WH = 216;
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = t => t < .5 ? 2*t*t : 1 - Math.pow(-2*t + 2, 2) / 2;
+const eo = t => 1 - (1 - t) * (1 - t);
+
+let trial = 1, phase = "idle", simT = 0, dropT = 0;
+let T = [0,0,0], stopped = [null,null,null], blobs = [[],[],[]];
+let results = [[null,null,null],[null,null,null],[null,null,null]];
+let cvs = [], ctxs = [], timers = [], btns = [], cards = [];
+const dpr = Math.min(2, window.devicePixelRatio || 1);
+
+$("beakers").innerHTML = TEMPS.map((t, i) => `<div class="bk" id="bk${i}"><h3>${t === 1 ? "❄️" : t === 60 ? "🔥" : "💧"} ${t} °C</h3><canvas width="${W*dpr}" height="${H*dpr}"></canvas><div class="timer" id="tm${i}">0 s</div><button id="sb${i}" disabled>⏹ Colour changed!</button></div>`).join("");
+TEMPS.forEach((_, i) => {
+  const c = document.querySelector(`#bk${i} canvas`);
+  const x = c.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0);
+  cvs.push(c); ctxs.push(x); timers.push($("tm" + i)); btns.push($("sb" + i)); cards.push($("bk" + i));
+  btns[i].onclick = () => stopBeaker(i);
+});
+
+function makeBlobs(){
+  return Array.from({length: 70}, () => ({
+    d: Math.random() * .3, sx: 110 + (Math.random() - .5) * 12,
+    tx: WX + 8 + Math.random() * (WW - 16), ty: WY + 14 + Math.random() * (WH - 28),
+    r: 45 + Math.random() * 30, a: .16 + Math.random() * .1
+  }));
+}
+function start(){
+  if (phase !== "idle") return;
+  T = BASE.map(b => b * (0.8 + Math.random() * .4));
+  blobs = [makeBlobs(), makeBlobs(), makeBlobs()];
+  stopped = [null,null,null]; simT = 0; dropT = 0; phase = "drop";
+  ui();
+}
+function stopBeaker(i){
+  if (phase !== "run" || stopped[i] !== null) return;
+  stopped[i] = simT; results[trial-1][i] = Math.round(simT);
+  if (stopped.every(s => s !== null)) phase = "done";
+  ui(); renderTable();
+}
+function next(){ if (phase === "done" && trial < 3) { trial++; phase = "idle"; simT = 0; stopped = [null,null,null]; blobs = [[],[],[]]; ui(); renderTable(); } }
+function redo(){ results[trial-1] = [null,null,null]; phase = "idle"; simT = 0; stopped = [null,null,null]; blobs = [[],[],[]]; ui(); renderTable(); }
+function clearAll(){ results = [[null,null,null],[null,null,null],[null,null,null]]; trial = 1; phase = "idle"; simT = 0; stopped = [null,null,null]; blobs = [[],[],[]]; ui(); renderTable(); }
+$("start").onclick = start; $("next").onclick = next; $("redo").onclick = redo; $("clear").onclick = clearAll;
+
+function ui(){
+  $("trialBadge").textContent = `Trial ${trial} of 3`;
+  $("start").disabled = phase !== "idle";
+  $("next").disabled = !(phase === "done" && trial < 3);
+  $("redo").disabled = phase === "idle" || phase === "drop";
+  const msgs = {
+    idle: "Press “Add food colouring” to drop colour into all three beakers.",
+    drop: "💧 Adding the food colouring…",
+    run: "⏱ Timers are running. Press stop on each beaker when its water has fully changed colour.",
+    done: trial < 3 ? "✅ Trial complete! Press “Next trial” when you are ready." : "✅ All 3 trials complete! Look at your results table."
+  };
+  if (phase === "idle" && trial === 3 && results[2].every(r => r !== null)) $("status").textContent = msgs.done;
+  else $("status").textContent = msgs[phase];
+  btns.forEach((b, i) => b.disabled = !(phase === "run" && stopped[i] === null));
+  cards.forEach((c, i) => c.classList.toggle("stopped", stopped[i] !== null));
+}
+function renderTable(){
+  $("rows").innerHTML = results.map((r, k) => `<tr class="${k + 1 === trial ? "cur" : ""}"><td>Trial ${k + 1}</td>${r.map(v => `<td>${v === null ? "–" : v}</td>`).join("")}</tr>`).join("");
+}
+
+function draw(i, now){
+  const x = ctxs[i], dye = DYES[+$("dye").value];
+  const cs = getComputedStyle(document.documentElement);
+  const glass = cs.getPropertyValue("--glass").trim() || "#7f97ae", muted = cs.getPropertyValue("--muted").trim() || "#5b6b7c";
+  const rgba = (a) => `rgba(${dye[0]},${dye[1]},${dye[2]},${a})`;
+  x.clearRect(0, 0, W, H);
+  // water
+  x.fillStyle = "rgba(130,190,235,.28)"; x.fillRect(WX, WY, WW, WH);
+  const p = (phase === "run" || phase === "done") ? simT / T[i] : 0;
+  if (p > 0) {
+    x.save(); x.beginPath(); x.rect(WX, WY, WW, WH); x.clip();
+    blobs[i].forEach(b => {
+      const q = clamp((p - b.d) / .7, 0, 1);
+      const ex = eio(q), ey = eo(Math.min(1, q * 1.6));
+      const bx = lerp(b.sx, b.tx, ex), by = lerp(WY + 2, b.ty, ey);
+      const r = lerp(5, b.r, eo(q)), a = lerp(.85, b.a, eo(q));
+      const g = x.createRadialGradient(bx, by, 0, bx, by, r);
+      g.addColorStop(0, rgba(a)); g.addColorStop(1, rgba(0));
+      x.fillStyle = g; x.beginPath(); x.arc(bx, by, r, 0, 6.2832); x.fill();
+    });
+    const s = clamp((p - .35) / .65, 0, 1);
+    x.fillStyle = rgba(.5 * s * s * (3 - 2 * s)); x.fillRect(WX, WY, WW, WH);
+    x.restore();
+  }
+  // ice
+  if (TEMPS[i] === 1) {
+    x.fillStyle = "rgba(255,255,255,.75)"; x.strokeStyle = "rgba(150,200,230,.9)";
+    [[40,0],[92,1.5],[146,3]].forEach(([ix, ph]) => {
+      const iy = WY - 8 + Math.sin(now / 900 + ph) * 3;
+      x.beginPath(); x.roundRect(ix, iy, 34, 28, 5); x.fill(); x.stroke();
+    });
+  }
+  // steam
+  if (TEMPS[i] === 60) {
+    x.strokeStyle = muted; x.globalAlpha = .45; x.lineWidth = 2;
+    for (let k = 0; k < 3; k++) {
+      x.beginPath();
+      for (let y = 0; y <= 34; y += 3) { const sx = 70 + k * 40 + Math.sin(now / 500 + y / 7 + k * 2) * 5; y ? x.lineTo(sx, 50 - y) : x.moveTo(sx, 50); }
+      x.stroke();
+    }
+    x.globalAlpha = 1;
+  }
+  // drop
+  if (phase === "drop") {
+    const t = clamp(dropT / .7, 0, 1);
+    x.fillStyle = rgba(1); x.beginPath(); x.arc(110, lerp(2, WY, t * t), 5, 0, 6.2832); x.fill();
+  }
+  // glass
+  x.strokeStyle = glass; x.lineWidth = 4; x.lineJoin = "round";
+  x.beginPath(); x.moveTo(WX - 4, 22); x.lineTo(WX - 4, WY + WH + 4); x.lineTo(WX + WW + 4, WY + WH + 4); x.lineTo(WX + WW + 4, 22); x.stroke();
+  x.lineWidth = 1.5; x.fillStyle = muted; x.font = "11px system-ui,sans-serif"; x.textAlign = "left";
+  x.beginPath(); x.moveTo(WX, WY); x.lineTo(WX + 14, WY); x.stroke();
+  x.fillText("300 mL", WX + 18, WY + 4);
+}
+
+let last = performance.now();
+function frame(now){
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (phase === "drop") { dropT += dt; if (dropT >= .7) { phase = "run"; ui(); } }
+  else if (phase === "run" || phase === "done") simT += dt * (+$("speed").value);
+  for (let i = 0; i < 3; i++) {
+    draw(i, now);
+    const v = stopped[i] !== null ? stopped[i] : simT;
+    timers[i].textContent = Math.round(v) + " s";
+  }
+  requestAnimationFrame(frame);
+}
+ui(); renderTable(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
