@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Improve the Method</title>
+<style>
+:root{--bg:#f6f8fb;--card:#fff;--text:#1d2733;--muted:#5b6b7c;--line:#d5dde6;--accent:#2b6fd6;--hot:#e0562b;--cold:#2b9ad6;--ok:#2e9e5b;--bad:#c93c3c;--warn:#c98a1a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--ok:#4cc27d;--bad:#ff7a7a;--warn:#e8b04a}}
+:root[data-theme="dark"]{--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--ok:#4cc27d;--bad:#ff7a7a;--warn:#e8b04a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:16px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 6px}
+.sub,.tip{color:var(--muted)}
+.sub{margin:0 0 12px}
+.tip{font-size:.92rem;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+button,select,textarea{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stp{display:block;width:100%;text-align:left;margin:6px 0;line-height:1.35}
+.stp[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.exp{font-size:.9rem;margin:-2px 0 8px;padding:8px 10px;border-radius:8px;border-left:4px solid var(--line)}
+.exp.ok{border-color:var(--ok)}.exp.miss{border-color:var(--warn)}.exp.fa{border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fix{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.fix input{width:20px;height:20px;margin-top:2px;flex:none;cursor:pointer}
+svg{width:100%;height:auto;display:block}
+.rel{font-weight:600;margin-top:6px}
+textarea{width:100%;min-height:150px;cursor:text;line-height:1.5}
+select{max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔬 Improve the Method</h1>
+  <p class="sub">Scientists check how fair and reliable their method was, then suggest changes. Pick an experiment to explore.</p>
+  <div class="tabs" id="tabs"><button data-e="0" class="on">🎈 Balloon</button><button data-e="1">🧪 Food colouring</button><button data-e="2">🧂 Amount of salt on ice</button><button data-e="3">🧊 Type of salt on ice</button><button data-e="4">🍬 Demo: Dissolving sugar</button></div>
+
+  <section class="card">
+    <h2>1. Spot the problems</h2>
+    <p class="tip">This is how one group did the experiment. Tap every step that could make their results <b>unfair</b> or <b>unreliable</b>. Not every step is a problem!</p>
+    <div id="steps"></div>
+    <div class="row"><button class="primary" id="check">Check my answers</button><button id="retry">Try again</button></div>
+    <div id="score" class="rel"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Test the fixes</h2>
+    <p class="tip">Right now the group’s method has all its problems. Turn on a fix, then run the experiment. Each dot is one trial. <b>Try one fix at a time</b> to see which makes the biggest difference.</p>
+    <div id="fixes"></div>
+    <div class="row"><button class="primary" id="run">▶ Run the experiment</button><button id="fixall">Turn on all fixes</button><button id="fixnone">Turn all off</button></div>
+    <svg id="chart" viewBox="0 0 600 300" role="img" aria-label="Dot plot of results"></svg>
+    <div id="rel" class="rel"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Write about it</h2>
+    <p class="tip">Choose a problem and build sentences for your report. Then change the words so they sound like you. A good paragraph says: <b>the problem → how it affects results → the improvement → why it helps</b>.</p>
+    <div class="row"><select id="pick"></select><button class="primary" id="gen">Build my sentences</button><button id="clr">Clear</button></div>
+    <textarea id="out" placeholder="Your sentences will appear here. You can edit them."></textarea>
+    <div class="row"><button id="copy">📋 Copy</button><span id="copied" class="tip"></span></div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * Math.random()); };
+const ICE = {
+  out: { id: "out", text: "Some ice cubes were taken out of the freezer a few minutes before others.", flaw: 1, kind: "add", v: 3, s: .1,
+    problem: "the ice cubes were out of the freezer for different lengths of time before the test", effect: "ice that has been out longer has already started to melt and is warmer, so it gives extra meltwater that has nothing to do with the salt",
+    fix: "take every cube straight from the freezer (or keep them all in a cooler) and start the timer as soon as the salt goes on", why: "every cube starts at the same temperature" },
+  place: { id: "place", text: "The salt was put on a different part of the ice each time (top, side or in a pile).", flaw: 1, s: .22,
+    problem: "the salt was placed on different parts of the ice each time", effect: "salt in a pile, on the side or spread out dissolves and melts the ice differently, so the amount melted changes for reasons other than the salt",
+    fix: "put the salt in the same place in the same way every time, for example spread evenly over the top", why: "the salt has the same chance to work each time" },
+  pip: { id: "pip", text: "The meltwater was measured with a pipette, reading the level by eye from above.", flaw: 1, s: .18,
+    problem: "the pipette measurements were not accurate", effect: "reading the level from the wrong angle or leaving drops behind makes each measurement a little too big or too small",
+    fix: "read the volume at eye level, use the same pipette every time and squeeze out every drop", why: "the measurements are accurate and consistent" },
+  size: { id: "size", text: "The ice cubes were different sizes.", flaw: 1, s: .25,
+    problem: "the ice cubes were different sizes", effect: "a bigger cube has more ice to melt and a different amount of surface touching the salt and air, so the result depends on the cube, not just the salt",
+    fix: "use cubes from the same tray and weigh them so each has the same mass", why: "every test starts with the same amount of ice" },
+  timer: { id: "timer", text: "Each test was stopped when the group felt like it, not at a set time.", flaw: 1, s: .25,
+    problem: "the tests were not all stopped after the same length of time", effect: "more time means more melting, so the results cannot be compared fairly",
+    fix: "use a timer and stop every test after exactly the same number of minutes", why: "every test had the same time to melt" },
+  sit: { id: "sit", text: "The ice sat in its own meltwater in the dish.", flaw: 1, s: .1, kind: "scale", v: 1.15,
+    problem: "the ice sat in its own meltwater", effect: "the meltwater is warmer than the ice and melts it from underneath, which adds extra melting that is not caused by the salt",
+    fix: "put the ice on a mesh or a tilted tray so the meltwater drains away", why: "the salt and the air are doing the melting, not a puddle" },
+  rec: { id: "rec", text: "Results were written in a table straight after each measurement.", good: "Recording straight away helps avoid forgetting or mixing up results." },
+  trials: { id: "trials", text: "Only one trial was done for each test.", flaw: 1, kind: "trials",
+    problem: "we only did one trial for each test", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each test at least three times", why: "if the repeated results are close together we can trust them more" }
+};
+const ICECOLS = ["var(--muted)", "var(--cold)", "var(--accent)", "var(--ok)"];
+const EXPS = [
+{ name: "Balloon", temps: [1, 20, 60], labels: ["1 °C", "20 °C", "60 °C"], cols: ["var(--cold)", "var(--ok)", "var(--hot)"], yLabel: "Balloon width (cm)", ydef: 7, tick: 1, min: 1.2, dp: 1, unit: " cm",
+  model: T => { const V = 8 + 500 * ((T + 273.15) / 293.15 - 1); return V < 1.8 ? 1.5 : Math.cbrt(6 * V / Math.PI); },
+  steps: [
+  { id: "g1", text: "Only the water temperature was changed between trials.", good: "This is a fair test: only one thing (the temperature) was changed." },
+  { id: "leak", text: "The lid on the bottle was pushed on loosely.", flaw: 1, s: .12, kind: "scale", v: .75,
+    problem: "the lid on the bottle was loose", effect: "air could leak out, so the balloon would be smaller than it should be and different from trial to trial",
+    fix: "seal the lid tightly and check there are no leaks", why: "no air escapes, so the balloon only changes because of the water temperature" },
+  { id: "time", text: "Each bottle was left in the water for a different amount of time.", flaw: 1, s: .25,
+    problem: "the bottle was left in the water for different lengths of time", effect: "the air might not have finished warming or cooling, so some balloons were not at their full size",
+    fix: "use a timer and leave the bottle in for the same time (for example 5 minutes) every trial", why: "the air has the same chance to reach the water’s temperature each time" },
+  { id: "therm", text: "The water temperatures were guessed and not checked with a thermometer.", flaw: 1, kind: "temp",
+    problem: "the water temperature was not checked with a thermometer", effect: "the water could have been warmer or cooler than we thought, so the results are matched to the wrong temperatures",
+    fix: "check the water with a thermometer before every trial", why: "we know the real temperature for each result" },
+  { id: "g2", text: "Results were written in a table straight after each measurement.", good: "Recording straight away helps avoid forgetting or mixing up results." },
+  { id: "meas", text: "The balloon was measured by eye with a ruler held next to it.", flaw: 1, s: .2,
+    problem: "the balloon was measured by eye with a ruler held near it", effect: "different people would read the size slightly differently, so the measurements are not accurate",
+    fix: "measure the widest part the same way every time, for example with string and a ruler, or by the same person", why: "the measurements are more accurate and consistent" },
+  { id: "bottle", text: "A different bottle and balloon were used for each temperature.", flaw: 1, s: .05, kind: "bias",
+    problem: "a different bottle and balloon were used for each temperature", effect: "a bigger bottle holds more air and some balloons stretch more easily, so the temperature is not the only thing that changed",
+    fix: "use the same bottle and balloon for every trial", why: "any difference we see is caused by the temperature" },
+  { id: "trials", text: "Only one trial was done at each temperature.", flaw: 1, kind: "trials",
+    problem: "we only did one trial at each temperature", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each temperature at least three times", why: "if the repeated results are close together we can trust them more" }
+]},
+{ name: "Food colouring", temps: [1, 20, 60], labels: ["1 °C", "20 °C", "60 °C"], cols: ["var(--cold)", "var(--ok)", "var(--hot)"], yLabel: "Time to change colour (s)", ydef: 300, tick: 50, min: 8, dp: 0, unit: " s",
+  model: T => 246 * Math.exp(-.0266 * Math.max(-5, T)),
+  steps: [
+  { id: "g1", text: "The same type of food colouring was used in every beaker.", good: "Using the same colouring keeps the test fair." },
+  { id: "water", text: "Different amounts of water were used in each beaker.", flaw: 1, s: .2,
+    problem: "different amounts of water were used in each beaker", effect: "the colour has more or less water to spread through, so the time changes for a reason other than temperature",
+    fix: "measure exactly 300 mL of water each time using a measuring cylinder", why: "every beaker has the same amount of water to colour" },
+  { id: "drops", text: "The number of drops of food colouring changed from beaker to beaker.", flaw: 1, s: .2,
+    problem: "the number of drops of food colouring was different", effect: "more drops make the water look coloured sooner, so the timing is not fair",
+    fix: "use the same number of drops from the same bottle every time", why: "the same amount of dye goes into each beaker" },
+  { id: "judge", text: "Different people decided when the colour had fully changed.", flaw: 1, s: .25,
+    problem: "different people decided when the colour had changed", effect: "people judge colour differently, so the times are not consistent",
+    fix: "agree on what “fully changed” looks like first, and put white paper behind the beaker", why: "everyone uses the same rule to stop the timer" },
+  { id: "therm", text: "The water temperatures were guessed and not checked with a thermometer.", flaw: 1, kind: "temp",
+    problem: "the water temperature was not checked with a thermometer", effect: "the water could have been warmer or cooler than we thought, so the results are matched to the wrong temperatures",
+    fix: "check the water with a thermometer before every trial", why: "we know the real temperature for each result" },
+  { id: "g2", text: "The beakers were left still while the colour spread.", good: "Not stirring or bumping the beakers keeps the test fair." },
+  { id: "late", text: "The stopwatch was started a few seconds after the drops went in.", flaw: 1, s: .1, kind: "scale", v: .93,
+    problem: "the stopwatch was started late", effect: "every time is a bit too short, and by a different amount each trial",
+    fix: "start the timer at the exact moment the drops touch the water", why: "the times are accurate" },
+  { id: "trials", text: "Only one trial was done at each temperature.", flaw: 1, kind: "trials",
+    problem: "we only did one trial at each temperature", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each temperature at least three times", why: "if the repeated results are close together we can trust them more" }
+]},
+{ name: "Ice melt: amount of salt", temps: [0, 2, 5, 10], labels: ["0 g", "2 g", "5 g", "10 g"], cols: ICECOLS, yLabel: "Meltwater collected (mL)", ydef: 18, tick: 2, min: .5,
+  model: g => 5 + 11 * (1 - Math.exp(-g / 3)),
+  steps: [
+  { id: "g1", text: "Only the amount of salt was changed between tests.", good: "This is a fair test: only one thing (the amount of salt) was changed." },
+  ICE.out, ICE.place, ICE.pip, ICE.size, ICE.timer, ICE.sit,
+  { id: "eye", text: "The salt was measured by eye with a spoon.", flaw: 1, s: .2,
+    problem: "the salt was measured by eye with a spoon", effect: "a heaped or level spoon holds different amounts, so the amount of salt was not what we thought it was",
+    fix: "weigh the salt on a scale for each test", why: "we know exactly how much salt was used" },
+  ICE.rec, ICE.trials
+]},
+{ name: "Ice melt: type of salt", temps: [0, 1, 2, 3], labels: ["No salt", "Table salt", "Rock salt", "Epsom salt"], cols: ICECOLS, yLabel: "Meltwater collected (mL)", ydef: 18, tick: 2, min: .5,
+  model: i => [5, 14, 11.5, 7.5][i],
+  steps: [
+  { id: "g1", text: "Only the type of salt was changed between tests.", good: "This is a fair test: only one thing (the type of salt) was changed." },
+  ICE.out, ICE.place, ICE.pip, ICE.size, ICE.timer, ICE.sit,
+  { id: "vol", text: "Each salt was measured with a spoon instead of being weighed.", flaw: 1, s: .05, kind: "bias",
+    problem: "each salt was measured with a spoon, not weighed", effect: "different salts have different crystal sizes and weights, so a spoonful of each is a different amount of salt",
+    fix: "weigh the same mass of each salt (for example 5 g) on a scale", why: "every type of salt is tested in the same amount" },
+  ICE.rec, ICE.trials
+]},
+{ name: "Dissolving sugar", temps: [0, 1, 2], labels: ["Sugar cube", "Granulated", "Icing sugar"], cols: ["var(--cold)", "var(--ok)", "var(--accent)"], yLabel: "Time to dissolve (s)", ydef: 200, tick: 50, min: 5,
+  model: i => [160, 50, 25][i],
+  steps: [
+  { id: "g1", text: "Only the form of the sugar (cube, granulated or icing) was changed between tests.", good: "This is a fair test: only one thing (the form of the sugar) was changed." },
+  { id: "amt", text: "The sugar was measured with a spoon instead of being weighed.", flaw: 1, s: .05, kind: "bias",
+    problem: "the sugar was measured with a spoon, not weighed", effect: "a spoonful of icing sugar, granulated sugar and a sugar cube are very different amounts, and more sugar takes longer to dissolve",
+    fix: "weigh the same mass of each sugar (for example 5 g) on a scale", why: "every test uses the same amount of sugar" },
+  { id: "water", text: "Different amounts of water were poured into each beaker.", flaw: 1, s: .2,
+    problem: "different amounts of water were used", effect: "more water can dissolve sugar faster, so the time changes for a reason other than the type of sugar",
+    fix: "measure exactly the same amount of water (for example 200 mL) with a measuring cylinder each time", why: "every sugar has the same amount of water to dissolve in" },
+  { id: "rec", text: "Results were written in a table straight after each test.", good: "Recording straight away helps avoid forgetting or mixing up results." },
+  { id: "temp", text: "Some water came from the hot tap and some from the cold tap.", flaw: 1, s: .28,
+    problem: "the water was at different temperatures", effect: "sugar dissolves much faster in warm water, so the temperature changed the results as well as the type of sugar",
+    fix: "use water from the same jug, check it with a thermometer and wait until it is the same temperature each time", why: "the water temperature is the same in every test" },
+  { id: "stir", text: "Sometimes the water was stirred quickly, sometimes slowly, and sometimes not at all.", flaw: 1, s: .3,
+    problem: "the stirring was different in each test", effect: "stirring brings fresh water to the sugar, so more stirring means faster dissolving whatever the sugar",
+    fix: "stir at the same steady speed (for example one stir each second) every time, or do not stir at all", why: "stirring is the same for every sugar" },
+  { id: "judge", text: "Different people decided when the sugar had “fully dissolved”.", flaw: 1, s: .25,
+    problem: "different people decided when the sugar had dissolved", effect: "some people stop when the water looks clear and others wait until no crystals can be seen, so the times are not consistent",
+    fix: "agree on one rule first, such as no crystals visible when you look from the side against dark paper", why: "everyone stops the timer in the same way" },
+  { id: "late", text: "The stopwatch was started a few seconds after the sugar went in.", flaw: 1, s: .1, kind: "scale", v: .93,
+    problem: "the stopwatch was started late", effect: "every time is a bit too short, and by a different amount each test",
+    fix: "start the timer at the exact moment the sugar touches the water", why: "the times are accurate" },
+  { id: "trials", text: "Only one test was done for each form of sugar.", flaw: 1, kind: "trials",
+    problem: "we only did one test for each form of sugar", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each test at least three times", why: "if the repeated results are close together we can trust them more" }
+]}];
+
+let cur = 0, picked = new Set(), checked = false, fixed = new Set();
+const E = () => EXPS[cur];
+
+function renderAll(){
+  picked = new Set(); checked = false; fixed = new Set();
+  $("steps").innerHTML = E().steps.map(s => `<button class="stp" data-id="${s.id}" aria-pressed="false">${s.text}</button><div class="exp" id="x-${s.id}" hidden></div>`).join("");
+  $("steps").querySelectorAll(".stp").forEach(b => b.onclick = () => {
+    if (checked) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on); on ? picked.add(b.dataset.id) : picked.delete(b.dataset.id);
+  });
+  $("score").textContent = "";
+  const fl = E().steps.filter(s => s.flaw);
+  $("fixes").innerHTML = fl.map(s => `<label class="fix"><input type="checkbox" data-id="${s.id}"><span><b>Fix:</b> ${s.fix[0].toUpperCase() + s.fix.slice(1)}.</span></label>`).join("");
+  $("fixes").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? fixed.add(i.dataset.id) : fixed.delete(i.dataset.id); run(); });
+  $("pick").innerHTML = fl.map(s => `<option value="${s.id}">${s.problem[0].toUpperCase() + s.problem.slice(1)}</option>`).join("");
+  run();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  cur = +b.dataset.e; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
+});
+
+$("check").onclick = () => {
+  if (checked) return; checked = true;
+  let found = 0, total = 0, fa = 0;
+  E().steps.forEach(s => {
+    const x = $("x-" + s.id), p = picked.has(s.id);
+    if (s.flaw) {
+      total++;
+      if (p) { found++; x.className = "exp ok"; x.textContent = "✅ Good spotting! " + cap(s.effect) + "."; }
+      else { x.className = "exp miss"; x.textContent = "⚠️ You missed this one: " + s.effect + "."; }
+      x.hidden = false;
+    } else if (p) { fa++; x.className = "exp fa"; x.textContent = "❌ This step was actually fine. " + s.good; x.hidden = false; }
+  });
+  $("score").textContent = `You found ${found} of ${total} problems` + (fa ? ` and flagged ${fa} step${fa > 1 ? "s" : ""} that ${fa > 1 ? "were" : "was"} fine.` : ".") + (found === total && !fa ? " 🎉 Perfect!" : "");
+};
+$("retry").onclick = renderAll;
+const cap = t => t[0].toUpperCase() + t.slice(1);
+
+function sim(){
+  const act = E().steps.filter(s => s.flaw && !fixed.has(s.id));
+  const n = act.some(s => s.kind === "trials") ? 1 : 3;
+  const sig = act.reduce((a, s) => Math.hypot(a, s.s || 0), .06);
+  const scale = act.filter(s => s.kind === "scale").reduce((a, s) => a * s.v, 1);
+  const th = act.some(s => s.kind === "temp"), bias = act.some(s => s.kind === "bias");
+  const addS = act.filter(s => s.kind === "add"), addf = () => addS.reduce((a, s) => a + Math.random() * s.v, 0);
+  return { n, vals: E().temps.map(T => {
+    const b = bias ? 1 + (Math.random() - .5) * .5 : 1;
+    return Array.from({ length: n }, () => Math.max(E().min, E().model(T + (th ? randn() * 8 : 0)) * b * scale * (1 + randn() * sig) + addf()));
+  }) };
+}
+function run(){
+  const { n, vals } = sim(), e = E();
+  const mx = Math.max(e.ydef, ...vals.flat());
+  const top = Math.ceil(mx * 1.05 / e.tick) * e.tick;
+  const X = i => 60 + 520 * (i + .5) / vals.length, Y = v => 255 - 240 * v / top;
+  const cols = e.cols;
+  let s = "";
+  for (let t = 0; t <= top + 1e-9; t += e.tick) s += `<line x1="55" x2="585" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="50" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${t}</text>`;
+  s += `<text x="12" y="135" font-size="12" fill="var(--muted)" transform="rotate(-90 12 135)" text-anchor="middle">${e.yLabel}</text>`;
+  vals.forEach((arr, i) => {
+    s += `<text x="${X(i)}" y="278" text-anchor="middle" font-size="13" fill="var(--text)">${e.labels[i]}</text>`;
+    arr.forEach((v, k) => { const dx = n === 1 ? 0 : (k - 1) * 36; s += `<circle cx="${X(i) + dx}" cy="${Y(v)}" r="8" fill="${cols[i]}" stroke="var(--card)" stroke-width="2"/>`; });
+  });
+  $("chart").innerHTML = s;
+  const nf = e.steps.filter(x => x.flaw && !fixed.has(x.id)).length;
+  let msg;
+  if (n === 1) msg = "🤔 With one trial per temperature there is nothing to compare, so we can’t tell if these results are reliable.";
+  else {
+    const r = vals.reduce((a, arr) => a + (Math.max(...arr) - Math.min(...arr)) / Math.max(...arr), 0) / vals.length;
+    msg = r < .12 ? "✅ The dots in each group are close together: the results are reliable." : r < .3 ? "🟡 The dots in each group are a bit spread out: the results are somewhat reliable." : "⚠️ The dots in each group are very spread out: the results are not very reliable.";
+  }
+  $("rel").textContent = msg + (nf ? ` (${nf} problem${nf > 1 ? "s" : ""} still in the method)` : " (all problems fixed)");
+}
+$("run").onclick = run;
+$("fixall").onclick = () => { E().steps.filter(s => s.flaw).forEach(s => fixed.add(s.id)); $("fixes").querySelectorAll("input").forEach(i => i.checked = true); run(); };
+$("fixnone").onclick = () => { fixed.clear(); $("fixes").querySelectorAll("input").forEach(i => i.checked = false); run(); };
+
+$("gen").onclick = () => {
+  const s = E().steps.find(x => x.id === $("pick").value);
+  const t = `One problem with our method was that ${s.problem}. This could affect our results because ${s.effect}. To improve the method, we could ${s.fix}. This would help because ${s.why}.`;
+  $("out").value = ($("out").value ? $("out").value.trim() + "\n\n" : "") + t;
+};
+$("clr").onclick = () => { $("out").value = ""; $("copied").textContent = ""; };
+$("copy").onclick = async () => {
+  const o = $("out"); o.select();
+  try { await navigator.clipboard.writeText(o.value); $("copied").textContent = "Copied!"; }
+  catch (e) { try { document.execCommand("copy"); $("copied").textContent = "Copied!"; } catch (e2) { $("copied").textContent = "Press Ctrl+C (or hold and tap Copy)."; } }
+};
+renderAll();
+</script>
+</body>
+</html>
