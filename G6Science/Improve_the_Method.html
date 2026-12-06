@@ -55,7 +55,7 @@ select{max-width:100%}
 
   <section class="card">
     <h2>2. Test the fixes</h2>
-    <p class="tip">Right now the group’s method has all its problems. Turn on a fix, then run the experiment. Each dot is one trial. <b>Try one fix at a time</b> to see which makes the biggest difference.</p>
+    <p class="tip">Right now the group’s method has all its problems. Good fixes are specific (like “use a ruler starting gate”), not vague (like “be more careful”). Turn on a fix, then run the experiment. Each dot is one trial. <b>Try one fix at a time</b> to see which makes the biggest difference.</p>
     <div id="fixes"></div>
     <div class="row"><button class="primary" id="run">▶ Run the experiment</button><button id="fixall">Turn on all fixes</button><button id="fixnone">Turn all off</button></div>
     <svg id="chart" viewBox="0 0 600 300" role="img" aria-label="Dot plot of results"></svg>
@@ -168,31 +168,31 @@ const EXPS = [
     fix: "weigh the same mass of each salt (for example 5 g) on a scale", why: "every type of salt is tested in the same amount" },
   ICE.rec, ICE.trials
 ]},
-{ name: "Dissolving sugar", temps: [0, 1, 2], labels: ["Sugar cube", "Granulated", "Icing sugar"], cols: ["var(--cold)", "var(--ok)", "var(--accent)"], yLabel: "Time to dissolve (s)", ydef: 200, tick: 50, min: 5,
-  model: i => [160, 50, 25][i],
+{ name: "Dissolving sugar", temps: [0, 10, 20], labels: ["0 stirs", "10 stirs", "20 stirs"], cols: ["var(--cold)", "var(--ok)", "var(--accent)"], yLabel: "Time to dissolve (s)", ydef: 100, tick: 20, min: 5,
+  model: n => 95 * Math.exp(-.0611 * n),
   steps: [
-  { id: "g1", text: "Only the form of the sugar (cube, granulated or icing) was changed between tests.", good: "This is a fair test: only one thing (the form of the sugar) was changed." },
+  { id: "g1", text: "Only the number of stirs was changed between tests.", good: "This is a fair test: only one thing (the number of stirs) was changed." },
   { id: "amt", text: "The sugar was measured with a spoon instead of being weighed.", flaw: 1, s: .05, kind: "bias",
-    problem: "the sugar was measured with a spoon, not weighed", effect: "a spoonful of icing sugar, granulated sugar and a sugar cube are very different amounts, and more sugar takes longer to dissolve",
-    fix: "weigh the same mass of each sugar (for example 5 g) on a scale", why: "every test uses the same amount of sugar" },
+    problem: "the sugar was measured with a spoon, not weighed", effect: "different spoonfuls hold different amounts of sugar, and more sugar takes longer to dissolve",
+    fix: "weigh the same mass of sugar (for example 5 g) on a scale for every test", why: "every test uses the same amount of sugar" },
   { id: "water", text: "Different amounts of water were poured into each beaker.", flaw: 1, s: .2,
-    problem: "different amounts of water were used", effect: "more water can dissolve sugar faster, so the time changes for a reason other than the type of sugar",
-    fix: "measure exactly the same amount of water (for example 200 mL) with a measuring cylinder each time", why: "every sugar has the same amount of water to dissolve in" },
+    problem: "different amounts of water were used", effect: "more water can dissolve sugar faster, so the time changes for a reason other than the number of stirs",
+    fix: "measure exactly the same amount of water (for example 200 mL) with a measuring cylinder each time", why: "every test has the same amount of water to dissolve the sugar in" },
   { id: "rec", text: "Results were written in a table straight after each test.", good: "Recording straight away helps avoid forgetting or mixing up results." },
   { id: "temp", text: "Some water came from the hot tap and some from the cold tap.", flaw: 1, s: .28,
-    problem: "the water was at different temperatures", effect: "sugar dissolves much faster in warm water, so the temperature changed the results as well as the type of sugar",
+    problem: "the water was at different temperatures", effect: "sugar dissolves much faster in warm water, so the temperature changed the results as well as the number of stirs",
     fix: "use water from the same jug, check it with a thermometer and wait until it is the same temperature each time", why: "the water temperature is the same in every test" },
-  { id: "stir", text: "Sometimes the water was stirred quickly, sometimes slowly, and sometimes not at all.", flaw: 1, s: .3,
-    problem: "the stirring was different in each test", effect: "stirring brings fresh water to the sugar, so more stirring means faster dissolving whatever the sugar",
-    fix: "stir at the same steady speed (for example one stir each second) every time, or do not stir at all", why: "stirring is the same for every sugar" },
+  { id: "stir", text: "Stirs were counted, but some were fast and hard and others slow and gentle.", flaw: 1, s: .3,
+    problem: "the speed and strength of the stirring was different each time", effect: "a fast, hard stir mixes the water much more than a slow one, so ten stirs did not always mean the same amount of mixing",
+    fix: "stir at the same steady speed (for example one stir each second) with the same spoon every time", why: "every stir mixes the water in the same way" },
   { id: "judge", text: "Different people decided when the sugar had “fully dissolved”.", flaw: 1, s: .25,
     problem: "different people decided when the sugar had dissolved", effect: "some people stop when the water looks clear and others wait until no crystals can be seen, so the times are not consistent",
     fix: "agree on one rule first, such as no crystals visible when you look from the side against dark paper", why: "everyone stops the timer in the same way" },
   { id: "late", text: "The stopwatch was started a few seconds after the sugar went in.", flaw: 1, s: .1, kind: "scale", v: .93,
     problem: "the stopwatch was started late", effect: "every time is a bit too short, and by a different amount each test",
     fix: "start the timer at the exact moment the sugar touches the water", why: "the times are accurate" },
-  { id: "trials", text: "Only one test was done for each form of sugar.", flaw: 1, kind: "trials",
-    problem: "we only did one test for each form of sugar", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+  { id: "trials", text: "Only one test was done for each number of stirs.", flaw: 1, kind: "trials",
+    problem: "we only did one test for each number of stirs", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
     fix: "repeat each test at least three times", why: "if the repeated results are close together we can trust them more" }
 ]}];
 
@@ -228,7 +228,8 @@ $("check").onclick = () => {
       if (p) { found++; x.className = "exp ok"; x.textContent = "✅ Good spotting! " + cap(s.effect) + "."; }
       else { x.className = "exp miss"; x.textContent = "⚠️ You missed this one: " + s.effect + "."; }
       x.hidden = false;
-    } else if (p) { fa++; x.className = "exp fa"; x.textContent = "❌ This step was actually fine. " + s.good; x.hidden = false; }
+    } else if (p) { fa++; x.className = "exp fa"; x.textContent = "❌ This step was actually a strength of the method. " + s.good; x.hidden = false; }
+    else { x.className = "exp ok"; x.textContent = "💪 Strength: " + s.good; x.hidden = false; }
   });
   $("score").textContent = `You found ${found} of ${total} problems` + (fa ? ` and flagged ${fa} step${fa > 1 ? "s" : ""} that ${fa > 1 ? "were" : "was"} fine.` : ".") + (found === total && !fa ? " 🎉 Perfect!" : "");
 };
