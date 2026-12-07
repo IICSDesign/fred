@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Criterion C Companion</title>
+<style>
+
+:root{--bg:#f6f8fb;--card:#fff;--text:#1d2733;--muted:#5b6b7c;--line:#d5dde6;--accent:#2b6fd6;--hot:#e0562b;--cold:#2b9ad6;--ok:#2e9e5b;--bad:#c93c3c;--warn:#c98a1a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--ok:#4cc27d;--bad:#ff7a7a;--warn:#e8b04a}}
+:root[data-theme="dark"]{--bg:#14191f;--card:#1e2630;--text:#e8edf3;--muted:#9aa9b9;--line:#34404d;--accent:#6aa3ff;--ok:#4cc27d;--bad:#ff7a7a;--warn:#e8b04a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45;padding:16px}
+.wrap{max-width:820px;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 4px}
+h2{font-size:1.1rem;margin:0 0 6px}
+.sub,.tip{color:var(--muted)}
+.sub{margin:0 0 12px}
+.tip{font-size:.92rem;margin:4px 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+button,select,textarea{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.primary{background:var(--ok);color:#fff;border-color:var(--ok);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stp{display:block;width:100%;text-align:left;margin:6px 0;line-height:1.35}
+.stp[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.exp{font-size:.9rem;margin:-2px 0 8px;padding:8px 10px;border-radius:8px;border-left:4px solid var(--line)}
+.exp.ok{border-color:var(--ok)}.exp.miss{border-color:var(--warn)}.exp.fa{border-color:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.fix{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.fix input{width:20px;height:20px;margin-top:2px;flex:none;cursor:pointer}
+svg{width:100%;height:auto;display:block}
+.rel{font-weight:600;margin-top:6px}
+textarea{width:100%;min-height:150px;cursor:text;line-height:1.5}
+select{max-width:100%}
+h3{font-size:1rem;margin:14px 0 4px}
+.mq{padding:8px 0;border-bottom:1px solid var(--line)}
+.yn{min-width:84px}
+.yn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+input[type=text]{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 12px;flex:1;min-width:200px}
+textarea{min-height:90px}
+#t53 td,#t53 th{vertical-align:top}
+#t53 textarea{min-height:80px;width:100%}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.pnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);margin-top:10px}
+.pb{flex:1;min-width:0;text-align:center;padding:8px 4px;font-weight:600}
+.pb small{display:block;font-weight:400;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pb[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pb[aria-current="page"] small{color:#e6efff}
+@media(max-width:560px){.pb small{display:none}}
+.ent{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:var(--bg)}
+.ent label{display:block;margin-top:8px;font-weight:600;font-size:.9rem}
+.ent .row{margin:0}
+.part{display:none}.part.on{display:block}
+.pill{display:inline-block;background:#FEF3C7;color:#92400E;font-weight:700;font-size:.72rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
+.dt td,.dt th{text-align:center}.dt .av{font-weight:700;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.h1c{background:color-mix(in srgb,var(--accent) 20%,transparent)}.h2c{background:color-mix(in srgb,var(--ok) 22%,transparent)}.h3c{background:color-mix(in srgb,var(--warn) 25%,transparent)}.h4c{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.pn{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.ck{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.fb{margin-top:8px;font-weight:600}
+.qr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.qr span.q{flex:1;min-width:180px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🔬 Criterion C Companion</h1>
+  <p class="sub">Pick the part of your workbook you are working on. Each part has an example (stirring and dissolving sugar) and a quick check.</p>
+  <div class="card" id="savebar">
+    <div class="row" style="margin:0;align-items:center"><b>Your work</b><button id="dlj">⬇ Download .json</button><button id="dlh">⬇ Download .html</button><button id="impb">⬆ Import</button><input type="file" id="imp" accept=".json,.html,application/json,text/html" hidden><span class="tip" id="svmsg"></span></div>
+    <p class="tip" style="margin:6px 0 0">Nothing is saved on this page. Download your work to keep it, then import it later to carry on. Please do not type your full name or other private details.</p>
+  </div>
+  <nav class="pnav" id="pnav" aria-label="Workbook parts">
+    <button class="pb" data-p="1"><small>Part 1</small>Plan</button>
+    <button class="pb" data-p="2"><small>Part 2</small>Data</button>
+    <button class="pb" data-p="3"><small>Part 3</small>Graph</button>
+    <button class="pb" data-p="4"><small>Part 4</small>Conclusion</button>
+    <button class="pb" data-p="5"><small>Part 5</small>Evaluate</button>
+  </nav>
+
+  <section class="part card" id="s1">
+    <h2>Part 1: Your Criterion B plan <span class="pill">EXAMPLE</span></h2>
+    <p class="tip">Copy your approved plan into the workbook so you can look back at it while you analyse your results.</p>
+    <table><thead><tr><th>Element</th><th>Example</th></tr></thead><tbody>
+      <tr><td>Research question</td><td>How does the number of stirs affect the time it takes sugar to dissolve?</td></tr>
+      <tr><td>Hypothesis</td><td>If the number of stirs increases, then the dissolving time will stay the same, because the sugar dissolves in the water whether or not it is stirred.</td></tr>
+      <tr><td>Independent variable</td><td>Number of stirs (0, 10, 20)</td></tr>
+      <tr><td>Dependent variable</td><td>Time for the sugar to dissolve (s)</td></tr>
+      <tr><td>Controlled variables</td><td>Mass of sugar (5 g, weighed); volume of water (200 mL, measuring cylinder); water temperature (checked with a thermometer); same beaker and spoon; same stirring speed</td></tr>
+    </tbody></table>
+    <p class="tip">An example hypothesis can turn out to be wrong. That is fine!</p>
+    <h3>Your turn: check a hypothesis</h3>
+    <div class="row"><label>What you change: <input type="text" id="hiv" placeholder="e.g. number of stirs"></label><label>What you measure: <input type="text" id="hdv" placeholder="e.g. time to dissolve"></label></div>
+    <textarea id="hy" placeholder="If … then … because …"></textarea>
+    <div class="row"><button class="primary" id="hyb">Check</button></div>
+    <div class="fb" id="hyf"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><span></span><button data-go="2">Part 2 →</button></div>
+  </section>
+
+  <section class="part card" id="s2">
+    <h2>Part 2: Data table <span class="pill">EXAMPLE</span></h2>
+    <p><b>Table 1: The effect of the number of stirs on the time sugar takes to dissolve</b></p>
+    <table class="dt"><thead><tr><th>Stirs (number)</th><th>Trial 1 (s)</th><th>Trial 2 (s)</th><th>Trial 3 (s)</th><th>Average (s)</th></tr></thead><tbody>
+      <tr><td>0</td><td>98</td><td>94</td><td>93</td><td class="av">95</td></tr>
+      <tr><td>10</td><td>52</td><td>49</td><td>54</td><td class="av">52</td></tr>
+      <tr><td>20</td><td>29</td><td>27</td><td>28</td><td class="av">28</td></tr>
+    </tbody></table>
+    <p class="tip"><b>Worked average for 0 stirs:</b> (98 + 94 + 93) ÷ 3 = 95 s. Round to the same number of decimal places as the measurements (whole numbers here).</p>
+    <h3>Table checklist</h3>
+    <ul class="ck"><li>✅ Descriptive title</li><li>✅ Units in the headers only, never in the number boxes</li><li>✅ Average of the three trials worked out</li><li>✅ Rounded like the measurements</li><li>✅ Neat and easy to read</li></ul>
+    <h3>Your turn</h3>
+    <div class="row"><label for="av">Average for 10 stirs: (52 + 49 + 54) ÷ 3 =</label><input type="text" id="av" style="max-width:110px"> s<button class="primary" id="avb">Check</button></div>
+    <div class="fb" id="avf"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><button data-go="1">← Part 1</button><button data-go="3">Part 3 →</button></div>
+  </section>
+
+  <section class="part card" id="s3">
+    <h2>Part 3: Graph <span class="pill">EXAMPLE</span></h2>
+    <p class="tip">Make your own graph in Google Sheets using your independent variable and your <b>average</b> results.</p>
+    <svg viewBox="0 0 560 300" style="width:100%;height:auto" role="img" aria-label="Line graph: the average dissolving time falls from 95 seconds at 0 stirs to 28 seconds at 20 stirs">
+      <text x="300" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">The effect of the number of stirs on the average dissolving time</text>
+      <g stroke="var(--line)"><line x1="60" x2="530" y1="250" y2="250"/><line x1="60" x2="530" y1="206" y2="206"/><line x1="60" x2="530" y1="162" y2="162"/><line x1="60" x2="530" y1="118" y2="118"/><line x1="60" x2="530" y1="74" y2="74"/><line x1="60" x2="530" y1="30" y2="30"/></g>
+      <g font-size="11" fill="var(--muted)" text-anchor="end"><text x="54" y="254">0</text><text x="54" y="210">20</text><text x="54" y="166">40</text><text x="54" y="122">60</text><text x="54" y="78">80</text><text x="54" y="34">100</text></g>
+      <g font-size="11" fill="var(--muted)" text-anchor="middle"><text x="60" y="266">0</text><text x="290" y="266">10</text><text x="520" y="266">20</text></g>
+      <text x="290" y="288" text-anchor="middle" font-size="12" fill="var(--text)">Number of stirs</text>
+      <text x="14" y="140" text-anchor="middle" font-size="12" fill="var(--text)" transform="rotate(-90 14 140)">Average time to dissolve (s)</text>
+      <line x1="60" y1="48" x2="520" y2="195" stroke="var(--muted)" stroke-dasharray="6 4"/>
+      <polyline points="60,41 290,136 520,188" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <g fill="var(--accent)"><circle cx="60" cy="41" r="6"/><circle cx="290" cy="136" r="6"/><circle cx="520" cy="188" r="6"/></g>
+      <g font-size="12" fill="var(--text)" text-anchor="middle"><text x="76" y="32">95</text><text x="306" y="127">52</text><text x="506" y="178">28</text></g>
+    </svg>
+    <h3>Graph checklist</h3>
+    <ul class="ck"><li>✅ Chart type matches the independent variable</li><li>✅ Clear title</li><li>✅ Both axes labelled, with units</li><li>✅ Even scale and gridlines</li><li>✅ Trendline (dashed) shows the pattern</li></ul>
+    <h3>Your turn: bar graph or line graph?</h3>
+    <p class="tip">Bar graph if the independent variable is categories. Line or scatter graph if it is numbers.</p>
+    <div id="quiz"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><button data-go="2">← Part 2</button><button data-go="4">Part 4 →</button></div>
+  </section>
+
+  <section class="part card" id="s4">
+    <h2>Part 4: Conclusion <span class="pill">EXAMPLE</span></h2>
+    <p class="tip">A good conclusion has four parts.</p>
+    <p><span class="h1c">1 Graph trend</span> &nbsp; <span class="h2c">2 Data proof</span> &nbsp; <span class="h3c">3 Science reason</span> &nbsp; <span class="h4c">4 Hypothesis check</span></p>
+    <p style="line-height:1.8"><span class="h1c">My graph shows a negative trend: as the number of stirs increased, the average dissolving time decreased.</span> <span class="h2c">According to my data, increasing stirs from 0 to 20 decreased the time from 95 s to 28 s.</span> <span class="h3c">Stirring moves fresh water around the sugar so it breaks down faster.</span> <span class="h4c">Therefore, my hypothesis was not supported because I predicted stirring would make no difference.</span></p>
+    <p class="tip"><b>Wrong guess = full marks!</b> Science is about testing ideas, not guessing right.</p>
+    <h3>Your turn: write a conclusion sentence</h3>
+    <textarea id="cc" placeholder="According to my data, when … changed from … to …, the average … changed from … to …"></textarea>
+    <div class="row"><button class="primary" id="ccb">Check</button></div>
+    <div class="fb" id="ccf"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><button data-go="3">← Part 3</button><button data-go="5">Part 5 →</button></div>
+  </section>
+
+  <section class="part card" id="s5">
+    <h2>Part 5: Evaluate your method</h2>
+    <p class="tip">Practise on the example first (it gives you feedback). Then write about your own method. Your own boxes are not checked.</p>
+<section class="card">
+    <h2>1. Find the problems</h2>
+    <p class="tip">This is how one group did the dissolving sugar experiment. Tap every step that could make their results unfair or unreliable. Not every step is a problem! This example gives feedback.</p>
+    <div id="steps"></div>
+    <div id="demoBtns" class="row"><button class="primary" id="check">Check my answers</button><button id="retry">Try again</button></div>
+    <div id="score" class="rel"></div>
+  </section>
+
+  <section class="card">
+    <h2>2. Test the fixes</h2>
+    <p class="tip">Right now the group’s method has all its problems. Good fixes are specific (like “use a ruler starting gate”), not vague (like “be more careful”). Turn on a fix, then run the experiment. Each dot is one trial. <b>Try one fix at a time</b> to see which makes the biggest difference.</p>
+    <div id="fixes"></div>
+    <div class="row"><button class="primary" id="run">▶ Run the experiment</button><button id="fixall">Turn on all fixes</button><button id="fixnone">Turn all off</button></div>
+    <svg id="chart" viewBox="0 0 600 300" role="img" aria-label="Dot plot of results"></svg>
+    <div id="rel" class="rel"></div>
+  </section>
+
+  <section class="card">
+    <h2>3. Write about your own method (Workbook Part 5)</h2>
+    <p class="tip">Add a box for each strength or weakness of <b>your</b> method. Choose Strength or Weakness, then describe what happened. For a weakness, also write a specific improvement and how it makes your results more accurate. Avoid vague fixes like “be more careful” or “do more trials”. These boxes are <b>not checked</b>, so ask your teacher if you are unsure.</p>
+    <h3>Ideas: things that might go wrong</h3>
+    <p class="tip">Choose your experiment to see problems that often happen with it. Add each one to your boxes as a <b>strength</b> (it did not happen in your method) or a <b>weakness</b> (it did). These are only ideas. They are not checked, and your own words matter most.</p>
+    <div class="row"><select id="idexp" aria-label="Choose your experiment"></select></div>
+    <div id="idlist"></div>
+    <h3>Your boxes</h3>
+    <div id="ents"></div>
+    <div class="row"><button class="primary" id="addent">➕ Add a box</button><button id="copyAll">📋 Copy everything</button><span id="copied" class="tip"></span></div>
+    </section>
+    <div class="pn"><button data-go="4">← Part 4</button><span></span></div>
+  </section>
+</div>
+
+<script>
+
+const $ = id => document.getElementById(id);
+const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * Math.random()); };
+const ICE = {
+  out: { id: "out", text: "Some ice cubes were taken out of the freezer a few minutes before others.", flaw: 1, kind: "add", v: 3, s: .1,
+    problem: "the ice cubes were out of the freezer for different lengths of time before the test", effect: "ice that has been out longer has already started to melt and is warmer, so it gives extra meltwater that has nothing to do with the salt",
+    fix: "take every cube straight from the freezer (or keep them all in a cooler) and start the timer as soon as the salt goes on", why: "every cube starts at the same temperature" },
+  place: { id: "place", text: "The salt was put on a different part of the ice each time (top, side or in a pile).", flaw: 1, s: .22,
+    problem: "the salt was placed on different parts of the ice each time", effect: "salt in a pile, on the side or spread out dissolves and melts the ice differently, so the amount melted changes for reasons other than the salt",
+    fix: "put the salt in the same place in the same way every time, for example spread evenly over the top", why: "the salt has the same chance to work each time" },
+  pip: { id: "pip", text: "The meltwater was measured with a pipette, reading the level by eye from above.", flaw: 1, s: .18,
+    problem: "the pipette measurements were not accurate", effect: "reading the level from the wrong angle or leaving drops behind makes each measurement a little too big or too small",
+    fix: "read the volume at eye level, use the same pipette every time and squeeze out every drop", why: "the measurements are accurate and consistent" },
+  size: { id: "size", text: "The ice cubes were different sizes.", flaw: 1, s: .25,
+    problem: "the ice cubes were different sizes", effect: "a bigger cube has more ice to melt and a different amount of surface touching the salt and air, so the result depends on the cube, not just the salt",
+    fix: "use cubes from the same tray and weigh them so each has the same mass", why: "every test starts with the same amount of ice" },
+  timer: { id: "timer", text: "Each test was stopped when the group felt like it, not at a set time.", flaw: 1, s: .25,
+    problem: "the tests were not all stopped after the same length of time", effect: "more time means more melting, so the results cannot be compared fairly",
+    fix: "use a timer and stop every test after exactly the same number of minutes", why: "every test had the same time to melt" },
+  sit: { id: "sit", text: "The ice sat in its own meltwater in the dish.", flaw: 1, s: .1, kind: "scale", v: 1.15,
+    problem: "the ice sat in its own meltwater", effect: "the meltwater is warmer than the ice and melts it from underneath, which adds extra melting that is not caused by the salt",
+    fix: "put the ice on a mesh or a tilted tray so the meltwater drains away", why: "the salt and the air are doing the melting, not a puddle" },
+  rec: { id: "rec", text: "Results were written in a table straight after each measurement.", good: "Recording straight away helps avoid forgetting or mixing up results." },
+  trials: { id: "trials", text: "Only one trial was done for each test.", flaw: 1, kind: "trials",
+    problem: "we only did one trial for each test", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each test at least three times", why: "if the repeated results are close together we can trust them more" }
+};
+const ICECOLS = ["var(--muted)", "var(--cold)", "var(--accent)", "var(--ok)"];
+const EXPS = [
+{ name: "Balloon", temps: [1, 20, 60], labels: ["1 °C", "20 °C", "60 °C"], cols: ["var(--cold)", "var(--ok)", "var(--hot)"], yLabel: "Balloon width (cm)", ydef: 7, tick: 1, min: 1.2, dp: 1, unit: " cm",
+  model: T => { const V = 8 + 500 * ((T + 273.15) / 293.15 - 1); return V < 1.8 ? 1.5 : Math.cbrt(6 * V / Math.PI); },
+  steps: [
+  { id: "g1", text: "Only the water temperature was changed between trials.", good: "This is a fair test: only one thing (the temperature) was changed." },
+  { id: "leak", text: "The lid on the bottle was pushed on loosely.", flaw: 1, s: .12, kind: "scale", v: .75,
+    problem: "the lid on the bottle was loose", effect: "air could leak out, so the balloon would be smaller than it should be and different from trial to trial",
+    fix: "seal the lid tightly and check there are no leaks", why: "no air escapes, so the balloon only changes because of the water temperature" },
+  { id: "time", text: "Each bottle was left in the water for a different amount of time.", flaw: 1, s: .25,
+    problem: "the bottle was left in the water for different lengths of time", effect: "the air might not have finished warming or cooling, so some balloons were not at their full size",
+    fix: "use a timer and leave the bottle in for the same time (for example 5 minutes) every trial", why: "the air has the same chance to reach the water’s temperature each time" },
+  { id: "therm", text: "The water temperatures were guessed and not checked with a thermometer.", flaw: 1, kind: "temp",
+    problem: "the water temperature was not checked with a thermometer", effect: "the water could have been warmer or cooler than we thought, so the results are matched to the wrong temperatures",
+    fix: "check the water with a thermometer before every trial", why: "we know the real temperature for each result" },
+  { id: "g2", text: "Results were written in a table straight after each measurement.", good: "Recording straight away helps avoid forgetting or mixing up results." },
+  { id: "meas", text: "The balloon was measured by eye with a ruler held next to it.", flaw: 1, s: .2,
+    problem: "the balloon was measured by eye with a ruler held near it", effect: "different people would read the size slightly differently, so the measurements are not accurate",
+    fix: "measure the widest part the same way every time, for example with string and a ruler, or by the same person", why: "the measurements are more accurate and consistent" },
+  { id: "bottle", text: "A different bottle and balloon were used for each temperature.", flaw: 1, s: .05, kind: "bias",
+    problem: "a different bottle and balloon were used for each temperature", effect: "a bigger bottle holds more air and some balloons stretch more easily, so the temperature is not the only thing that changed",
+    fix: "use the same bottle and balloon for every trial", why: "any difference we see is caused by the temperature" },
+  { id: "trials", text: "Only one trial was done at each temperature.", flaw: 1, kind: "trials",
+    problem: "we only did one trial at each temperature", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each temperature at least three times", why: "if the repeated results are close together we can trust them more" }
+]},
+{ name: "Food colouring", temps: [1, 20, 60], labels: ["1 °C", "20 °C", "60 °C"], cols: ["var(--cold)", "var(--ok)", "var(--hot)"], yLabel: "Time to change colour (s)", ydef: 300, tick: 50, min: 8, dp: 0, unit: " s",
+  model: T => 246 * Math.exp(-.0266 * Math.max(-5, T)),
+  steps: [
+  { id: "g1", text: "The same type of food colouring was used in every beaker.", good: "Using the same colouring keeps the test fair." },
+  { id: "water", text: "Different amounts of water were used in each beaker.", flaw: 1, s: .2,
+    problem: "different amounts of water were used in each beaker", effect: "the colour has more or less water to spread through, so the time changes for a reason other than temperature",
+    fix: "measure exactly 300 mL of water each time using a measuring cylinder", why: "every beaker has the same amount of water to colour" },
+  { id: "drops", text: "The number of drops of food colouring changed from beaker to beaker.", flaw: 1, s: .2,
+    problem: "the number of drops of food colouring was different", effect: "more drops make the water look coloured sooner, so the timing is not fair",
+    fix: "use the same number of drops from the same bottle every time", why: "the same amount of dye goes into each beaker" },
+  { id: "judge", text: "Different people decided when the colour had fully changed.", flaw: 1, s: .25,
+    problem: "different people decided when the colour had changed", effect: "people judge colour differently, so the times are not consistent",
+    fix: "agree on what “fully changed” looks like first, and put white paper behind the beaker", why: "everyone uses the same rule to stop the timer" },
+  { id: "therm", text: "The water temperatures were guessed and not checked with a thermometer.", flaw: 1, kind: "temp",
+    problem: "the water temperature was not checked with a thermometer", effect: "the water could have been warmer or cooler than we thought, so the results are matched to the wrong temperatures",
+    fix: "check the water with a thermometer before every trial", why: "we know the real temperature for each result" },
+  { id: "g2", text: "The beakers were left still while the colour spread.", good: "Not stirring or bumping the beakers keeps the test fair." },
+  { id: "late", text: "The stopwatch was started a few seconds after the drops went in.", flaw: 1, s: .1, kind: "scale", v: .93,
+    problem: "the stopwatch was started late", effect: "every time is a bit too short, and by a different amount each trial",
+    fix: "start the timer at the exact moment the drops touch the water", why: "the times are accurate" },
+  { id: "trials", text: "Only one trial was done at each temperature.", flaw: 1, kind: "trials",
+    problem: "we only did one trial at each temperature", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each temperature at least three times", why: "if the repeated results are close together we can trust them more" }
+]},
+{ name: "Ice melt: amount of salt", temps: [0, 2, 5, 10], labels: ["0 g", "2 g", "5 g", "10 g"], cols: ICECOLS, yLabel: "Meltwater collected (mL)", ydef: 18, tick: 2, min: .5,
+  model: g => 5 + 11 * (1 - Math.exp(-g / 3)),
+  steps: [
+  { id: "g1", text: "Only the amount of salt was changed between tests.", good: "This is a fair test: only one thing (the amount of salt) was changed." },
+  ICE.out, ICE.place, ICE.pip, ICE.size, ICE.timer, ICE.sit,
+  { id: "eye", text: "The salt was measured by eye with a spoon.", flaw: 1, s: .2,
+    problem: "the salt was measured by eye with a spoon", effect: "a heaped or level spoon holds different amounts, so the amount of salt was not what we thought it was",
+    fix: "weigh the salt on a scale for each test", why: "we know exactly how much salt was used" },
+  ICE.rec, ICE.trials
+]},
+{ name: "Ice melt: type of salt", temps: [0, 1, 2, 3], labels: ["No salt", "Table salt", "Rock salt", "Epsom salt"], cols: ICECOLS, yLabel: "Meltwater collected (mL)", ydef: 18, tick: 2, min: .5,
+  model: i => [5, 14, 11.5, 7.5][i],
+  steps: [
+  { id: "g1", text: "Only the type of salt was changed between tests.", good: "This is a fair test: only one thing (the type of salt) was changed." },
+  ICE.out, ICE.place, ICE.pip, ICE.size, ICE.timer, ICE.sit,
+  { id: "vol", text: "Each salt was measured with a spoon instead of being weighed.", flaw: 1, s: .05, kind: "bias",
+    problem: "each salt was measured with a spoon, not weighed", effect: "different salts have different crystal sizes and weights, so a spoonful of each is a different amount of salt",
+    fix: "weigh the same mass of each salt (for example 5 g) on a scale", why: "every type of salt is tested in the same amount" },
+  ICE.rec, ICE.trials
+]},
+{ name: "Dissolving sugar", temps: [0, 10, 20], labels: ["0 stirs", "10 stirs", "20 stirs"], cols: ["var(--cold)", "var(--ok)", "var(--accent)"], yLabel: "Time to dissolve (s)", ydef: 100, tick: 20, min: 5,
+  model: n => 95 * Math.exp(-.0611 * n),
+  steps: [
+  { id: "g1", text: "Only the number of stirs was changed between tests.", good: "This is a fair test: only one thing (the number of stirs) was changed." },
+  { id: "amt", text: "The sugar was measured with a spoon instead of being weighed.", flaw: 1, s: .05, kind: "bias",
+    problem: "the sugar was measured with a spoon, not weighed", effect: "different spoonfuls hold different amounts of sugar, and more sugar takes longer to dissolve",
+    fix: "weigh the same mass of sugar (for example 5 g) on a scale for every test", why: "every test uses the same amount of sugar" },
+  { id: "water", text: "Different amounts of water were poured into each beaker.", flaw: 1, s: .2,
+    problem: "different amounts of water were used", effect: "more water can dissolve sugar faster, so the time changes for a reason other than the number of stirs",
+    fix: "measure exactly the same amount of water (for example 200 mL) with a measuring cylinder each time", why: "every test has the same amount of water to dissolve the sugar in" },
+  { id: "rec", text: "Results were written in a table straight after each test.", good: "Recording straight away helps avoid forgetting or mixing up results." },
+  { id: "temp", text: "Some water came from the hot tap and some from the cold tap.", flaw: 1, s: .28,
+    problem: "the water was at different temperatures", effect: "sugar dissolves much faster in warm water, so the temperature changed the results as well as the number of stirs",
+    fix: "use water from the same jug, check it with a thermometer and wait until it is the same temperature each time", why: "the water temperature is the same in every test" },
+  { id: "stir", text: "Stirs were counted, but some were fast and hard and others slow and gentle.", flaw: 1, s: .3,
+    problem: "the speed and strength of the stirring was different each time", effect: "a fast, hard stir mixes the water much more than a slow one, so ten stirs did not always mean the same amount of mixing",
+    fix: "stir at the same steady speed (for example one stir each second) with the same spoon every time", why: "every stir mixes the water in the same way" },
+  { id: "judge", text: "Different people decided when the sugar had “fully dissolved”.", flaw: 1, s: .25,
+    problem: "different people decided when the sugar had dissolved", effect: "some people stop when the water looks clear and others wait until no crystals can be seen, so the times are not consistent",
+    fix: "agree on one rule first, such as no crystals visible when you look from the side against dark paper", why: "everyone stops the timer in the same way" },
+  { id: "late", text: "The stopwatch was started a few seconds after the sugar went in.", flaw: 1, s: .1, kind: "scale", v: .93,
+    problem: "the stopwatch was started late", effect: "every time is a bit too short, and by a different amount each test",
+    fix: "start the timer at the exact moment the sugar touches the water", why: "the times are accurate" },
+  { id: "trials", text: "Only one test was done for each number of stirs.", flaw: 1, kind: "trials",
+    problem: "we only did one test for each number of stirs", effect: "we cannot tell if a result is typical or just a fluke, because we have nothing to compare it with",
+    fix: "repeat each test at least three times", why: "if the repeated results are close together we can trust them more" }
+]}];
+
+EXPS.forEach(e => e.steps = e.steps.filter(s => s.id !== "trials"));
+
+let cur = 4, picked = new Set(), checked = false, fixed = new Set(), mode = "demo", ans = {};
+const E = () => EXPS[cur];
+
+function renderAll(){
+  picked = new Set(); checked = false; fixed = new Set(); ans = {};
+  $("steps").innerHTML = E().steps.map(s => `<button class="stp" data-id="${s.id}" aria-pressed="false">${s.text}</button><div class="exp" id="x-${s.id}" hidden></div>`).join("");
+  $("steps").querySelectorAll(".stp").forEach(b => b.onclick = () => {
+    if (checked) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", on); on ? picked.add(b.dataset.id) : picked.delete(b.dataset.id);
+  });
+  $("score").textContent = "";
+  const fl = E().steps.filter(s => s.flaw);
+  $("fixes").innerHTML = fl.map(s => `<label class="fix"><input type="checkbox" data-id="${s.id}"><span><b>Fix:</b> ${s.fix[0].toUpperCase() + s.fix.slice(1)}.</span></label>`).join("");
+  $("fixes").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? fixed.add(i.dataset.id) : fixed.delete(i.dataset.id); run(); });
+  run();
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
+  cur = +b.dataset.e; document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b)); renderAll();
+});
+
+$("check").onclick = () => {
+  if (checked) return; checked = true;
+  let found = 0, total = 0, fa = 0;
+  E().steps.forEach(s => {
+    const x = $("x-" + s.id), p = picked.has(s.id);
+    if (s.flaw) {
+      total++;
+      if (p) { found++; x.className = "exp ok"; x.textContent = "✅ Good spotting! " + cap(s.effect) + "."; }
+      else { x.className = "exp miss"; x.textContent = "⚠️ You missed this one: " + s.effect + "."; }
+      x.hidden = false;
+    } else if (p) { fa++; x.className = "exp fa"; x.textContent = "❌ This step was actually a strength of the method. " + s.good; x.hidden = false; }
+    else { x.className = "exp ok"; x.textContent = "💪 Strength: " + s.good; x.hidden = false; }
+  });
+  $("score").textContent = `You found ${found} of ${total} problems` + (fa ? ` and flagged ${fa} step${fa > 1 ? "s" : ""} that ${fa > 1 ? "were" : "was"} fine.` : ".") + (found === total && !fa ? " 🎉 Perfect!" : "");
+};
+$("retry").onclick = renderAll;
+const cap = t => t[0].toUpperCase() + t.slice(1);
+
+function sim(){
+  const act = E().steps.filter(s => s.flaw && !fixed.has(s.id));
+  const n = act.some(s => s.kind === "trials") ? 1 : 3;
+  const sig = act.reduce((a, s) => Math.hypot(a, s.s || 0), .06);
+  const scale = act.filter(s => s.kind === "scale").reduce((a, s) => a * s.v, 1);
+  const th = act.some(s => s.kind === "temp"), bias = act.some(s => s.kind === "bias");
+  const addS = act.filter(s => s.kind === "add"), addf = () => addS.reduce((a, s) => a + Math.random() * s.v, 0);
+  return { n, vals: E().temps.map(T => {
+    const b = bias ? 1 + (Math.random() - .5) * .5 : 1;
+    return Array.from({ length: n }, () => Math.max(E().min, E().model(T + (th ? randn() * 8 : 0)) * b * scale * (1 + randn() * sig) + addf()));
+  }) };
+}
+function run(){
+  const { n, vals } = sim(), e = E();
+  const mx = Math.max(e.ydef, ...vals.flat());
+  const top = Math.ceil(mx * 1.05 / e.tick) * e.tick;
+  const X = i => 60 + 520 * (i + .5) / vals.length, Y = v => 255 - 240 * v / top;
+  const cols = e.cols;
+  let s = "";
+  for (let t = 0; t <= top + 1e-9; t += e.tick) s += `<line x1="55" x2="585" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--line)"/><text x="50" y="${Y(t) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${t}</text>`;
+  s += `<text x="12" y="135" font-size="12" fill="var(--muted)" transform="rotate(-90 12 135)" text-anchor="middle">${e.yLabel}</text>`;
+  vals.forEach((arr, i) => {
+    s += `<text x="${X(i)}" y="278" text-anchor="middle" font-size="13" fill="var(--text)">${e.labels[i]}</text>`;
+    arr.forEach((v, k) => { const dx = n === 1 ? 0 : (k - 1) * 36; s += `<circle cx="${X(i) + dx}" cy="${Y(v)}" r="8" fill="${cols[i]}" stroke="var(--card)" stroke-width="2"/>`; });
+  });
+  $("chart").innerHTML = s;
+  const nf = e.steps.filter(x => x.flaw && !fixed.has(x.id)).length;
+  let msg;
+  if (n === 1) msg = "🤔 With one trial per temperature there is nothing to compare, so we can’t tell if these results are reliable.";
+  else {
+    const r = vals.reduce((a, arr) => a + (Math.max(...arr) - Math.min(...arr)) / Math.max(...arr), 0) / vals.length;
+    msg = r < .12 ? "✅ The dots in each group are close together: the results are reliable." : r < .3 ? "🟡 The dots in each group are a bit spread out: the results are somewhat reliable." : "⚠️ The dots in each group are very spread out: the results are not very reliable.";
+  }
+  $("rel").textContent = msg + (nf ? ` (${nf} problem${nf > 1 ? "s" : ""} still in the method)` : " (all problems fixed)");
+}
+$("run").onclick = run;
+$("fixall").onclick = () => { E().steps.filter(s => s.flaw).forEach(s => fixed.add(s.id)); $("fixes").querySelectorAll("input").forEach(i => i.checked = true); run(); };
+$("fixnone").onclick = () => { fixed.clear(); $("fixes").querySelectorAll("input").forEach(i => i.checked = false); run(); };
+
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove(); return ok; }
+}
+renderAll();
+
+</script>
+<script>
+(function(){
+  const g = id => document.getElementById(id);
+  function show(n){
+    n = Math.min(5, Math.max(1, n || 1));
+    document.querySelectorAll(".part").forEach(s => s.classList.toggle("on", s.id === "s" + n));
+    document.querySelectorAll(".pb").forEach(b => b.setAttribute("aria-current", +b.dataset.p === n ? "page" : "false"));
+    window.scrollTo(0, 0);
+  }
+  function go(n){ try { location.hash = "part" + n; } catch (e) {} show(n); }
+  document.querySelectorAll(".pb").forEach(b => b.onclick = () => go(+b.dataset.p));
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+  window.addEventListener("hashchange", () => show(parseInt((location.hash.match(/part(\d)/) || [])[1])));
+  show(parseInt((location.hash.match(/part(\d)/) || [])[1]));
+
+  g("hyb").onclick = () => {
+    const t = g("hy").value, iv = g("hiv").value.trim(), dv = g("hdv").value.trim();
+    const esc = x => x.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    if (!t.trim()) { g("hyf").textContent = "Type a hypothesis first."; return; }
+    const stop = ["the", "and", "for", "number", "amount", "type", "how", "much", "many"];
+    const has = (v, part) => { let w = v.toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 2); const k = w.filter(x => !stop.includes(x)); if (k.length) w = k; return w.some(x => part.toLowerCase().includes(x.slice(0, 4))); };
+    const m = t.match(/\bif\b([\s\S]*?)\bthen\b([\s\S]*?)\bbecause\b([\s\S]*)/i);
+    const out = [];
+    if (!m) {
+      const miss = [["If", /\bif\b/i], ["then", /\bthen\b/i], ["because", /\bbecause\b/i]].filter(x => !x[1].test(t)).map(x => x[0]);
+      out.push("⚠️ Use the pattern If… then… because…" + (miss.length ? " (missing: " + miss.join(", ") + ")" : " in that order") + ".");
+    } else {
+      const a = m[1], b = m[2], c = m[3];
+      out.push("✅ It follows If… then… because…");
+      if (!iv || !dv) out.push("ℹ️ Type the variable you change and the one you measure above to check them too.");
+      else {
+        out.push(has(iv, a) ? "✅ The “if” part mentions what you change." : "⚠️ The “if” part doesn’t seem to mention what you change (" + esc(iv) + ").");
+        out.push(has(dv, b) ? "✅ The “then” part mentions what you measure." : "⚠️ The “then” part doesn’t seem to mention what you measure (" + esc(dv) + ").");
+      }
+      out.push(/\b(more|less|fewer|faster|slower|quicker|higher|lower|longer|shorter|bigger|smaller|larger|greater|increas\w*|decreas\w*|rise\w*|fall\w*|grow\w*|shrink\w*|same|unchanged|no change|stay\w*|reduc\w*)\b/i.test(b)
+        ? "✅ The “then” part says which way the result will change."
+        : "⚠️ The “then” part doesn’t say which way the result will change. Will it go up, down or stay the same? (for example more, less, faster, slower, stay the same)");
+      out.push(c.trim().split(/\s+/).filter(Boolean).length < 5 || /^\s*(it|that|they)\b/i.test(c)
+        ? "⚠️ Your “because” part is short or vague. Explain the science: what is happening, and why?"
+        : "✅ You gave a reason. Check that it uses science from class.");
+    }
+    g("hyf").innerHTML = out.join("<br>");
+  };
+  g("avb").onclick = () => {
+    const v = parseFloat(g("av").value.replace(",", "."));
+    g("avf").textContent = isNaN(v) ? "Type a number." : v === 52 ? "✅ Correct! 155 ÷ 3 = 51.67, and rounded to a whole number that is 52 s." : Math.abs(v - 51.67) < .02 || Math.abs(v - 51.7) < .02 ? "🟡 Your sum is right. Now round to the same number of decimal places as the measurements (whole numbers)." : "⚠️ Not quite. Add the three trials first (52 + 49 + 54), then divide by 3.";
+  };
+  const Q = [["Type of salt (table, rock, Epsom)", "bar"], ["Number of stirs (0, 10, 20)", "line"], ["Ramp surface (wood, sandpaper, carpet)", "bar"], ["Water temperature (10, 20, 30 °C)", "line"]];
+  g("quiz").innerHTML = Q.map((q, i) => `<div class="qr"><span class="q">${q[0]}</span><button data-i="${i}" data-a="bar">Bar graph</button><button data-i="${i}" data-a="line">Line graph</button><span id="qf${i}"></span></div>`).join("");
+  g("quiz").querySelectorAll("button").forEach(b => b.onclick = () => { g("qf" + b.dataset.i).textContent = b.dataset.a === Q[b.dataset.i][1] ? "✅" : "❌ Try the other one."; });
+  g("ccb").onclick = () => {
+    const t = g("cc").value, nums = (t.match(/\d+(\.\d+)?/g) || []).length;
+    const c = [[nums >= 2, "quotes at least two numbers from the table"], [/supported/i.test(t), "says if the hypothesis was supported or not supported"], [/because|therefore|since/i.test(t), "gives a reason (because / therefore)"]];
+    g("ccf").innerHTML = t.trim() ? c.map(x => (x[0] ? "✅ " : "⚠️ Missing: ") + x[1]).join("<br>") : "Write a sentence first.";
+  };
+
+  // ----- own method boxes
+  const ents = g("ents");
+  function addEnt(d){
+    d = d || {};
+    const el = document.createElement("div"); el.className = "ent";
+    el.innerHTML = '<div class="row"><select class="et" aria-label="Strength or weakness"><option value="s">Strength</option><option value="w">Weakness</option></select><button class="del" aria-label="Delete this box">✕</button></div><label>What happened in your method?</label><textarea class="e1" placeholder="Describe it in your own words."></textarea><div class="wk"><label>Specific improvement to the method</label><textarea class="e2"></textarea><label>How this makes the results more accurate</label><textarea class="e3"></textarea></div>';
+    const t = el.querySelector(".et"), wk = el.querySelector(".wk");
+    const sync = () => { wk.hidden = t.value !== "w"; };
+    t.value = d.t === "w" ? "w" : "s";
+    el.querySelector(".e1").value = d.a || ""; el.querySelector(".e2").value = d.b || ""; el.querySelector(".e3").value = d.c || "";
+    sync(); t.onchange = sync;
+    el.querySelector(".del").onclick = () => el.remove();
+    ents.appendChild(el);
+  }
+  const collectEnts = () => [...ents.children].map(el => ({ t: el.querySelector(".et").value, a: el.querySelector(".e1").value, b: el.querySelector(".e2").value, c: el.querySelector(".e3").value }));
+
+  // ----- ideas list (not checked)
+  const sel = g("idexp");
+  sel.innerHTML = '<option value="">Choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("");
+  sel.onchange = () => {
+    const list = g("idlist"); list.innerHTML = "";
+    if (sel.value === "") return;
+    EXPS[+sel.value].steps.filter(x => x.flaw).forEach(x => {
+      const row = document.createElement("div"); row.className = "qr";
+      row.innerHTML = '<span class="q"></span><button data-t="s">Did not happen: strength</button><button data-t="w">Happened: weakness</button><span class="ad"></span>';
+      row.querySelector(".q").textContent = cap(x.problem) + ".";
+      row.querySelectorAll("button").forEach(b => b.onclick = () => {
+        const first = ents.children[0];
+        if (ents.children.length === 1 && first && !first.querySelector(".e1").value.trim()) first.remove();
+        addEnt({ t: b.dataset.t, a: b.dataset.t === "w" ? cap(x.problem) + "." : "Our method avoided this problem: " + x.problem + "." });
+        row.querySelectorAll("button").forEach(z => z.disabled = true);
+        row.querySelector(".ad").textContent = "added ✓";
+      });
+      list.appendChild(row);
+    });
+  };
+  g("addent").onclick = () => addEnt();
+  addEnt();
+  g("copyAll").onclick = async () => {
+    const E = collectEnts(), S = E.filter(e => e.t === "s" && e.a.trim()), W = E.filter(e => e.t === "w" && e.a.trim());
+    const txt = "5.1 Strengths of the method\n" + (S.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
+      + "\n\n5.2 Weaknesses and limitations\n" + (W.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
+      + "\n\n5.3 Realistic improvements\n" + (W.map((e, i) => (i + 1) + ". Improvement: " + e.b.trim() + "\n   How this makes the results more accurate: " + e.c.trim()).join("\n") || "(none yet)");
+    g("copied").textContent = (await copyText(txt)) ? "Copied!" : "Could not copy. Select the text in your boxes and copy it yourself.";
+  };
+
+  // ----- save and import
+  const msg = t => { g("svmsg").textContent = t; };
+  const val = id => g(id).value;
+  function collect(){ return { app: "criterion-c-companion", v: 1, saved: new Date().toISOString(), p1: { iv: val("hiv"), dv: val("hdv"), hy: val("hy") }, p2: { av: val("av") }, p4: { cc: val("cc") }, p5: { ents: collectEnts() } }; }
+  function apply(d){
+    if (!d || d.app !== "criterion-c-companion") throw new Error("bad file");
+    const set = (id, v) => { g(id).value = typeof v === "string" ? v : ""; };
+    const p1 = d.p1 || {};
+    set("hiv", p1.iv); set("hdv", p1.dv); set("hy", p1.hy); set("av", (d.p2 || {}).av); set("cc", (d.p4 || {}).cc);
+    ents.innerHTML = "";
+    const L = (((d.p5 || {}).ents) || []).slice(0, 50);
+    L.forEach(e => addEnt({ t: e.t, a: String(e.a || ""), b: String(e.b || ""), c: String(e.c || "") }));
+    if (!L.length) addEnt();
+  }
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const para = x => esc(x && x.trim() ? x : "—").replace(/\n/g, "<br>");
+  function htmlDoc(d){
+    const E = d.p5.ents, S = E.filter(e => e.t === "s" && e.a.trim()), W = E.filter(e => e.t === "w" && e.a.trim());
+    const li = L => L.map(e => "<li>" + para(e.a) + "</li>").join("") || "<li>—</li>";
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Criterion C: my work</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2733}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:1.6rem;border-bottom:1px solid #ccd}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px;text-align:left;vertical-align:top}</style></head><body><h1>Criterion C: my work</h1><p>Saved ' + esc(d.saved.slice(0, 10)) + '. You can import this file back into the Criterion C Companion to carry on.</p>'
+      + '<h2>Part 1: Hypothesis</h2><p><b>What I change:</b> ' + para(d.p1.iv) + '<br><b>What I measure:</b> ' + para(d.p1.dv) + '</p><p>' + para(d.p1.hy) + '</p>'
+      + '<h2>Part 4: Conclusion</h2><p>' + para(d.p4.cc) + '</p>'
+      + '<h2>Part 5.1: Strengths of the method</h2><ul>' + li(S) + '</ul>'
+      + '<h2>Part 5.2: Weaknesses and limitations</h2><ul>' + li(W) + '</ul>'
+      + '<h2>Part 5.3: Realistic improvements</h2><table><tr><th>Specific improvement to the method</th><th>How this makes the results more accurate</th></tr>' + (W.map(e => "<tr><td>" + para(e.b) + "</td><td>" + para(e.c) + "</td></tr>").join("") || "<tr><td>—</td><td>—</td></tr>") + '</table>'
+      + '<script type="application/json" id="cc-data">' + JSON.stringify(d).replace(/</g, "\\u003c") + '<\/script></body></html>';
+  }
+  let dl = null;
+  (async () => {
+    try { dl = await window.claude.use("downloads"); } catch (e) { dl = null; }
+    if (!dl) { g("dlj").hidden = true; g("dlh").hidden = true; msg("Downloads are not available here, but you can still import a file."); }
+  })();
+  function save(name, data){
+    if (!dl) return;
+    dl.save({ filename: name, data }).then(() => msg("Saved ✅"), e => msg(e && e.code === "declined" ? "" : "Could not save the file here. Try opening the page in a browser on a computer."));
+  }
+  g("dlj").onclick = () => save("criterion-c-work.json", JSON.stringify(collect(), null, 2));
+  g("dlh").onclick = () => save("criterion-c-work.html", htmlDoc(collect()));
+  g("impb").onclick = () => g("imp").click();
+  g("imp").onchange = () => {
+    const f = g("imp").files[0]; if (!f) return;
+    if (f.size > 2000000) { msg("That file is too big to be one of your saved files."); g("imp").value = ""; return; }
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        let txt = String(r.result);
+        if (/\.html?$/i.test(f.name) || /^\s*</.test(txt)) { const el = new DOMParser().parseFromString(txt, "text/html").getElementById("cc-data"); if (!el) throw new Error("no data"); txt = el.textContent; }
+        apply(JSON.parse(txt)); msg("Imported ✅");
+      } catch (e) { msg("That file could not be imported. Use a .json or .html file downloaded from this page."); }
+      g("imp").value = "";
+    };
+    r.readAsText(f);
+  };
+})();
+</script>
+</body>
+</html>
