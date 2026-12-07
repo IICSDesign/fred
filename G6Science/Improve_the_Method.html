@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Improve the Method</title>
+<title>Criterion C Companion</title>
 <style>
+
 :root{--bg:#f6f8fb;--card:#fff;--text:#1d2733;--muted:#5b6b7c;--line:#d5dde6;--accent:#2b6fd6;--hot:#e0562b;--cold:#2b9ad6;--ok:#2e9e5b;--bad:#c93c3c;--warn:#c98a1a;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -37,19 +38,136 @@ svg{width:100%;height:auto;display:block}
 .rel{font-weight:600;margin-top:6px}
 textarea{width:100%;min-height:150px;cursor:text;line-height:1.5}
 select{max-width:100%}
+h3{font-size:1rem;margin:14px 0 4px}
+.mq{padding:8px 0;border-bottom:1px solid var(--line)}
+.yn{min-width:84px}
+.yn[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+input[type=text]{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:9px 12px;flex:1;min-width:200px}
+textarea{min-height:90px}
+#t53 td,#t53 th{vertical-align:top}
+#t53 textarea{min-height:80px;width:100%}
+
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+.pnav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;gap:6px;padding:8px 0;border-bottom:1px solid var(--line);margin-top:10px}
+.pb{flex:1;min-width:0;text-align:center;padding:8px 4px;font-weight:600}
+.pb small{display:block;font-weight:400;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.pb[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pb[aria-current="page"] small{color:#e6efff}
+@media(max-width:560px){.pb small{display:none}}
+.ent{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:var(--bg)}
+.ent label{display:block;margin-top:8px;font-weight:600;font-size:.9rem}
+.ent .row{margin:0}
+.part{display:none}.part.on{display:block}
+.pill{display:inline-block;background:#FEF3C7;color:#92400E;font-weight:700;font-size:.72rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
+.dt td,.dt th{text-align:center}.dt .av{font-weight:700;background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.h1c{background:color-mix(in srgb,var(--accent) 20%,transparent)}.h2c{background:color-mix(in srgb,var(--ok) 22%,transparent)}.h3c{background:color-mix(in srgb,var(--warn) 25%,transparent)}.h4c{background:color-mix(in srgb,var(--bad) 20%,transparent)}
+.pn{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.ck{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:6px}
+.fb{margin-top:8px;font-weight:600}
+.qr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid var(--line)}
+.qr span.q{flex:1;min-width:180px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🔬 Improve the Method</h1>
-  <p class="sub">Scientists check how fair and reliable their method was, then suggest changes. Pick an experiment to explore.</p>
-  <div class="tabs" id="tabs"><button data-e="0" class="on">🎈 Balloon</button><button data-e="1">🧪 Food colouring</button><button data-e="2">🧂 Amount of salt on ice</button><button data-e="3">🧊 Type of salt on ice</button><button data-e="4">🍬 Demo: Dissolving sugar</button></div>
+  <h1>🔬 Criterion C Companion</h1>
+  <p class="sub">Pick the part of your workbook you are working on. Each part has an example (stirring and dissolving sugar) and a quick check.</p>
+  <div class="card" id="savebar">
+    <div class="row" style="margin:0;align-items:center"><b>Your work</b><button id="dlj">⬇ Download .json</button><button id="dlh">⬇ Download .html</button><button id="impb">⬆ Import</button><input type="file" id="imp" accept=".json,.html,application/json,text/html" hidden><span class="tip" id="svmsg"></span></div>
+    <p class="tip" style="margin:6px 0 0">Nothing is saved on this page. Download your work to keep it, then import it later to carry on. Please do not type your full name or other private details.</p>
+  </div>
+  <nav class="pnav" id="pnav" aria-label="Workbook parts">
+    <button class="pb" data-p="1"><small>Part 1</small>Plan</button>
+    <button class="pb" data-p="2"><small>Part 2</small>Data</button>
+    <button class="pb" data-p="3"><small>Part 3</small>Graph</button>
+    <button class="pb" data-p="4"><small>Part 4</small>Conclusion</button>
+    <button class="pb" data-p="5"><small>Part 5</small>Evaluate</button>
+  </nav>
 
-  <section class="card">
-    <h2>1. Spot the problems</h2>
-    <p class="tip">This is how one group did the experiment. Tap every step that could make their results <b>unfair</b> or <b>unreliable</b>. Not every step is a problem!</p>
+  <section class="part card" id="s1">
+    <h2>Part 1: Your Criterion B plan <span class="pill">EXAMPLE</span></h2>
+    <p class="tip">Copy your approved plan into the workbook so you can look back at it while you analyse your results.</p>
+    <table><thead><tr><th>Element</th><th>Example</th></tr></thead><tbody>
+      <tr><td>Research question</td><td>How does the number of stirs affect the time it takes sugar to dissolve?</td></tr>
+      <tr><td>Hypothesis</td><td>If the number of stirs increases, then the dissolving time will stay the same, because the sugar dissolves in the water whether or not it is stirred.</td></tr>
+      <tr><td>Independent variable</td><td>Number of stirs (0, 10, 20)</td></tr>
+      <tr><td>Dependent variable</td><td>Time for the sugar to dissolve (s)</td></tr>
+      <tr><td>Controlled variables</td><td>Mass of sugar (5 g, weighed); volume of water (200 mL, measuring cylinder); water temperature (checked with a thermometer); same beaker and spoon; same stirring speed</td></tr>
+    </tbody></table>
+    <p class="tip">An example hypothesis can turn out to be wrong. That is fine!</p>
+    <h3>Your turn: check a hypothesis</h3>
+    <div class="row"><label>What you change: <input type="text" id="hiv" placeholder="e.g. number of stirs"></label><label>What you measure: <input type="text" id="hdv" placeholder="e.g. time to dissolve"></label></div>
+    <textarea id="hy" placeholder="If … then … because …"></textarea>
+    <div class="row"><button class="primary" id="hyb">Check</button></div>
+    <div class="fb" id="hyf"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><span></span><button data-go="2">Part 2 →</button></div>
+  </section>
+
+  <section class="part card" id="s2">
+    <h2>Part 2: Data table <span class="pill">EXAMPLE</span></h2>
+    <p><b>Table 1: The effect of the number of stirs on the time sugar takes to dissolve</b></p>
+    <table class="dt"><thead><tr><th>Stirs (number)</th><th>Trial 1 (s)</th><th>Trial 2 (s)</th><th>Trial 3 (s)</th><th>Average (s)</th></tr></thead><tbody>
+      <tr><td>0</td><td>98</td><td>94</td><td>93</td><td class="av">95</td></tr>
+      <tr><td>10</td><td>52</td><td>49</td><td>54</td><td class="av">52</td></tr>
+      <tr><td>20</td><td>29</td><td>27</td><td>28</td><td class="av">28</td></tr>
+    </tbody></table>
+    <p class="tip"><b>Worked average for 0 stirs:</b> (98 + 94 + 93) ÷ 3 = 95 s. Round to the same number of decimal places as the measurements (whole numbers here).</p>
+    <h3>Table checklist</h3>
+    <ul class="ck"><li>✅ Descriptive title</li><li>✅ Units in the headers only, never in the number boxes</li><li>✅ Average of the three trials worked out</li><li>✅ Rounded like the measurements</li><li>✅ Neat and easy to read</li></ul>
+    <h3>Your turn</h3>
+    <div class="row"><label for="av">Average for 10 stirs: (52 + 49 + 54) ÷ 3 =</label><input type="text" id="av" style="max-width:110px"> s<button class="primary" id="avb">Check</button></div>
+    <div class="fb" id="avf"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><button data-go="1">← Part 1</button><button data-go="3">Part 3 →</button></div>
+  </section>
+
+  <section class="part card" id="s3">
+    <h2>Part 3: Graph <span class="pill">EXAMPLE</span></h2>
+    <p class="tip">Make your own graph in Google Sheets using your independent variable and your <b>average</b> results.</p>
+    <svg viewBox="0 0 560 300" style="width:100%;height:auto" role="img" aria-label="Line graph: the average dissolving time falls from 95 seconds at 0 stirs to 28 seconds at 20 stirs">
+      <text x="300" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="var(--text)">The effect of the number of stirs on the average dissolving time</text>
+      <g stroke="var(--line)"><line x1="60" x2="530" y1="250" y2="250"/><line x1="60" x2="530" y1="206" y2="206"/><line x1="60" x2="530" y1="162" y2="162"/><line x1="60" x2="530" y1="118" y2="118"/><line x1="60" x2="530" y1="74" y2="74"/><line x1="60" x2="530" y1="30" y2="30"/></g>
+      <g font-size="11" fill="var(--muted)" text-anchor="end"><text x="54" y="254">0</text><text x="54" y="210">20</text><text x="54" y="166">40</text><text x="54" y="122">60</text><text x="54" y="78">80</text><text x="54" y="34">100</text></g>
+      <g font-size="11" fill="var(--muted)" text-anchor="middle"><text x="60" y="266">0</text><text x="290" y="266">10</text><text x="520" y="266">20</text></g>
+      <text x="290" y="288" text-anchor="middle" font-size="12" fill="var(--text)">Number of stirs</text>
+      <text x="14" y="140" text-anchor="middle" font-size="12" fill="var(--text)" transform="rotate(-90 14 140)">Average time to dissolve (s)</text>
+      <line x1="60" y1="48" x2="520" y2="195" stroke="var(--muted)" stroke-dasharray="6 4"/>
+      <polyline points="60,41 290,136 520,188" fill="none" stroke="var(--accent)" stroke-width="2"/>
+      <g fill="var(--accent)"><circle cx="60" cy="41" r="6"/><circle cx="290" cy="136" r="6"/><circle cx="520" cy="188" r="6"/></g>
+      <g font-size="12" fill="var(--text)" text-anchor="middle"><text x="76" y="32">95</text><text x="306" y="127">52</text><text x="506" y="178">28</text></g>
+    </svg>
+    <h3>Graph checklist</h3>
+    <ul class="ck"><li>✅ Chart type matches the independent variable</li><li>✅ Clear title</li><li>✅ Both axes labelled, with units</li><li>✅ Even scale and gridlines</li><li>✅ Trendline (dashed) shows the pattern</li></ul>
+    <h3>Your turn: bar graph or line graph?</h3>
+    <p class="tip">Bar graph if the independent variable is categories. Line or scatter graph if it is numbers.</p>
+    <div id="quiz"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><button data-go="2">← Part 2</button><button data-go="4">Part 4 →</button></div>
+  </section>
+
+  <section class="part card" id="s4">
+    <h2>Part 4: Conclusion <span class="pill">EXAMPLE</span></h2>
+    <p class="tip">A good conclusion has four parts.</p>
+    <p><span class="h1c">1 Graph trend</span> &nbsp; <span class="h2c">2 Data proof</span> &nbsp; <span class="h3c">3 Science reason</span> &nbsp; <span class="h4c">4 Hypothesis check</span></p>
+    <p style="line-height:1.8"><span class="h1c">My graph shows a negative trend: as the number of stirs increased, the average dissolving time decreased.</span> <span class="h2c">According to my data, increasing stirs from 0 to 20 decreased the time from 95 s to 28 s.</span> <span class="h3c">Stirring moves fresh water around the sugar so it breaks down faster.</span> <span class="h4c">Therefore, my hypothesis was not supported because I predicted stirring would make no difference.</span></p>
+    <p class="tip"><b>Wrong guess = full marks!</b> Science is about testing ideas, not guessing right.</p>
+    <h3>Your turn: write a conclusion sentence</h3>
+    <textarea id="cc" placeholder="According to my data, when … changed from … to …, the average … changed from … to …"></textarea>
+    <div class="row"><button class="primary" id="ccb">Check</button></div>
+    <div class="fb" id="ccf"></div>
+    <p class="tip disc">These checks only look at the words you type. A ✅ does not mean your answer is complete or correct.</p>
+    <div class="pn"><button data-go="3">← Part 3</button><button data-go="5">Part 5 →</button></div>
+  </section>
+
+  <section class="part card" id="s5">
+    <h2>Part 5: Evaluate your method</h2>
+    <p class="tip">Practise on the example first (it gives you feedback). Then write about your own method. Your own boxes are not checked.</p>
+<section class="card">
+    <h2>1. Find the problems</h2>
+    <p class="tip">This is how one group did the dissolving sugar experiment. Tap every step that could make their results unfair or unreliable. Not every step is a problem! This example gives feedback.</p>
     <div id="steps"></div>
-    <div class="row"><button class="primary" id="check">Check my answers</button><button id="retry">Try again</button></div>
+    <div id="demoBtns" class="row"><button class="primary" id="check">Check my answers</button><button id="retry">Try again</button></div>
     <div id="score" class="rel"></div>
   </section>
 
@@ -63,15 +181,22 @@ select{max-width:100%}
   </section>
 
   <section class="card">
-    <h2>3. Write about it</h2>
-    <p class="tip">Choose a problem and build sentences for your report. Then change the words so they sound like you. A good paragraph says: <b>the problem → how it affects results → the improvement → why it helps</b>.</p>
-    <div class="row"><select id="pick"></select><button class="primary" id="gen">Build my sentences</button><button id="clr">Clear</button></div>
-    <textarea id="out" placeholder="Your sentences will appear here. You can edit them."></textarea>
-    <div class="row"><button id="copy">📋 Copy</button><span id="copied" class="tip"></span></div>
+    <h2>3. Write about your own method (Workbook Part 5)</h2>
+    <p class="tip">Add a box for each strength or weakness of <b>your</b> method. Choose Strength or Weakness, then describe what happened. For a weakness, also write a specific improvement and how it makes your results more accurate. Avoid vague fixes like “be more careful” or “do more trials”. These boxes are <b>not checked</b>, so ask your teacher if you are unsure.</p>
+    <h3>Ideas: things that might go wrong</h3>
+    <p class="tip">Choose your experiment to see problems that often happen with it. Add each one to your boxes as a <b>strength</b> (it did not happen in your method) or a <b>weakness</b> (it did). These are only ideas. They are not checked, and your own words matter most.</p>
+    <div class="row"><select id="idexp" aria-label="Choose your experiment"></select></div>
+    <div id="idlist"></div>
+    <h3>Your boxes</h3>
+    <div id="ents"></div>
+    <div class="row"><button class="primary" id="addent">➕ Add a box</button><button id="copyAll">📋 Copy everything</button><span id="copied" class="tip"></span></div>
+    </section>
+    <div class="pn"><button data-go="4">← Part 4</button><span></span></div>
   </section>
 </div>
 
 <script>
+
 const $ = id => document.getElementById(id);
 const randn = () => { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.2832 * Math.random()); };
 const ICE = {
@@ -196,11 +321,13 @@ const EXPS = [
     fix: "repeat each test at least three times", why: "if the repeated results are close together we can trust them more" }
 ]}];
 
-let cur = 0, picked = new Set(), checked = false, fixed = new Set();
+EXPS.forEach(e => e.steps = e.steps.filter(s => s.id !== "trials"));
+
+let cur = 4, picked = new Set(), checked = false, fixed = new Set(), mode = "demo", ans = {};
 const E = () => EXPS[cur];
 
 function renderAll(){
-  picked = new Set(); checked = false; fixed = new Set();
+  picked = new Set(); checked = false; fixed = new Set(); ans = {};
   $("steps").innerHTML = E().steps.map(s => `<button class="stp" data-id="${s.id}" aria-pressed="false">${s.text}</button><div class="exp" id="x-${s.id}" hidden></div>`).join("");
   $("steps").querySelectorAll(".stp").forEach(b => b.onclick = () => {
     if (checked) return;
@@ -211,7 +338,6 @@ function renderAll(){
   const fl = E().steps.filter(s => s.flaw);
   $("fixes").innerHTML = fl.map(s => `<label class="fix"><input type="checkbox" data-id="${s.id}"><span><b>Fix:</b> ${s.fix[0].toUpperCase() + s.fix.slice(1)}.</span></label>`).join("");
   $("fixes").querySelectorAll("input").forEach(i => i.onchange = () => { i.checked ? fixed.add(i.dataset.id) : fixed.delete(i.dataset.id); run(); });
-  $("pick").innerHTML = fl.map(s => `<option value="${s.id}">${s.problem[0].toUpperCase() + s.problem.slice(1)}</option>`).join("");
   run();
 }
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => {
@@ -275,18 +401,169 @@ $("run").onclick = run;
 $("fixall").onclick = () => { E().steps.filter(s => s.flaw).forEach(s => fixed.add(s.id)); $("fixes").querySelectorAll("input").forEach(i => i.checked = true); run(); };
 $("fixnone").onclick = () => { fixed.clear(); $("fixes").querySelectorAll("input").forEach(i => i.checked = false); run(); };
 
-$("gen").onclick = () => {
-  const s = E().steps.find(x => x.id === $("pick").value);
-  const t = `One problem with our method was that ${s.problem}. This could affect our results because ${s.effect}. To improve the method, we could ${s.fix}. This would help because ${s.why}.`;
-  $("out").value = ($("out").value ? $("out").value.trim() + "\n\n" : "") + t;
-};
-$("clr").onclick = () => { $("out").value = ""; $("copied").textContent = ""; };
-$("copy").onclick = async () => {
-  const o = $("out"); o.select();
-  try { await navigator.clipboard.writeText(o.value); $("copied").textContent = "Copied!"; }
-  catch (e) { try { document.execCommand("copy"); $("copied").textContent = "Copied!"; } catch (e2) { $("copied").textContent = "Press Ctrl+C (or hold and tap Copy)."; } }
-};
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove(); return ok; }
+}
 renderAll();
+
+</script>
+<script>
+(function(){
+  const g = id => document.getElementById(id);
+  function show(n){
+    n = Math.min(5, Math.max(1, n || 1));
+    document.querySelectorAll(".part").forEach(s => s.classList.toggle("on", s.id === "s" + n));
+    document.querySelectorAll(".pb").forEach(b => b.setAttribute("aria-current", +b.dataset.p === n ? "page" : "false"));
+    window.scrollTo(0, 0);
+  }
+  function go(n){ try { location.hash = "part" + n; } catch (e) {} show(n); }
+  document.querySelectorAll(".pb").forEach(b => b.onclick = () => go(+b.dataset.p));
+  document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(+b.dataset.go));
+  window.addEventListener("hashchange", () => show(parseInt((location.hash.match(/part(\d)/) || [])[1])));
+  show(parseInt((location.hash.match(/part(\d)/) || [])[1]));
+
+  g("hyb").onclick = () => {
+    const t = g("hy").value, iv = g("hiv").value.trim(), dv = g("hdv").value.trim();
+    const esc = x => x.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    if (!t.trim()) { g("hyf").textContent = "Type a hypothesis first."; return; }
+    const stop = ["the", "and", "for", "number", "amount", "type", "how", "much", "many"];
+    const has = (v, part) => { let w = v.toLowerCase().split(/[^a-z0-9]+/).filter(x => x.length > 2); const k = w.filter(x => !stop.includes(x)); if (k.length) w = k; return w.some(x => part.toLowerCase().includes(x.slice(0, 4))); };
+    const m = t.match(/\bif\b([\s\S]*?)\bthen\b([\s\S]*?)\bbecause\b([\s\S]*)/i);
+    const out = [];
+    if (!m) {
+      const miss = [["If", /\bif\b/i], ["then", /\bthen\b/i], ["because", /\bbecause\b/i]].filter(x => !x[1].test(t)).map(x => x[0]);
+      out.push("⚠️ Use the pattern If… then… because…" + (miss.length ? " (missing: " + miss.join(", ") + ")" : " in that order") + ".");
+    } else {
+      const a = m[1], b = m[2], c = m[3];
+      out.push("✅ It follows If… then… because…");
+      if (!iv || !dv) out.push("ℹ️ Type the variable you change and the one you measure above to check them too.");
+      else {
+        out.push(has(iv, a) ? "✅ The “if” part mentions what you change." : "⚠️ The “if” part doesn’t seem to mention what you change (" + esc(iv) + ").");
+        out.push(has(dv, b) ? "✅ The “then” part mentions what you measure." : "⚠️ The “then” part doesn’t seem to mention what you measure (" + esc(dv) + ").");
+      }
+      out.push(/\b(more|less|fewer|faster|slower|quicker|higher|lower|longer|shorter|bigger|smaller|larger|greater|increas\w*|decreas\w*|rise\w*|fall\w*|grow\w*|shrink\w*|same|unchanged|no change|stay\w*|reduc\w*)\b/i.test(b)
+        ? "✅ The “then” part says which way the result will change."
+        : "⚠️ The “then” part doesn’t say which way the result will change. Will it go up, down or stay the same? (for example more, less, faster, slower, stay the same)");
+      out.push(c.trim().split(/\s+/).filter(Boolean).length < 5 || /^\s*(it|that|they)\b/i.test(c)
+        ? "⚠️ Your “because” part is short or vague. Explain the science: what is happening, and why?"
+        : "✅ You gave a reason. Check that it uses science from class.");
+    }
+    g("hyf").innerHTML = out.join("<br>");
+  };
+  g("avb").onclick = () => {
+    const v = parseFloat(g("av").value.replace(",", "."));
+    g("avf").textContent = isNaN(v) ? "Type a number." : v === 52 ? "✅ Correct! 155 ÷ 3 = 51.67, and rounded to a whole number that is 52 s." : Math.abs(v - 51.67) < .02 || Math.abs(v - 51.7) < .02 ? "🟡 Your sum is right. Now round to the same number of decimal places as the measurements (whole numbers)." : "⚠️ Not quite. Add the three trials first (52 + 49 + 54), then divide by 3.";
+  };
+  const Q = [["Type of salt (table, rock, Epsom)", "bar"], ["Number of stirs (0, 10, 20)", "line"], ["Ramp surface (wood, sandpaper, carpet)", "bar"], ["Water temperature (10, 20, 30 °C)", "line"]];
+  g("quiz").innerHTML = Q.map((q, i) => `<div class="qr"><span class="q">${q[0]}</span><button data-i="${i}" data-a="bar">Bar graph</button><button data-i="${i}" data-a="line">Line graph</button><span id="qf${i}"></span></div>`).join("");
+  g("quiz").querySelectorAll("button").forEach(b => b.onclick = () => { g("qf" + b.dataset.i).textContent = b.dataset.a === Q[b.dataset.i][1] ? "✅" : "❌ Try the other one."; });
+  g("ccb").onclick = () => {
+    const t = g("cc").value, nums = (t.match(/\d+(\.\d+)?/g) || []).length;
+    const c = [[nums >= 2, "quotes at least two numbers from the table"], [/supported/i.test(t), "says if the hypothesis was supported or not supported"], [/because|therefore|since/i.test(t), "gives a reason (because / therefore)"]];
+    g("ccf").innerHTML = t.trim() ? c.map(x => (x[0] ? "✅ " : "⚠️ Missing: ") + x[1]).join("<br>") : "Write a sentence first.";
+  };
+
+  // ----- own method boxes
+  const ents = g("ents");
+  function addEnt(d){
+    d = d || {};
+    const el = document.createElement("div"); el.className = "ent";
+    el.innerHTML = '<div class="row"><select class="et" aria-label="Strength or weakness"><option value="s">Strength</option><option value="w">Weakness</option></select><button class="del" aria-label="Delete this box">✕</button></div><label>What happened in your method?</label><textarea class="e1" placeholder="Describe it in your own words."></textarea><div class="wk"><label>Specific improvement to the method</label><textarea class="e2"></textarea><label>How this makes the results more accurate</label><textarea class="e3"></textarea></div>';
+    const t = el.querySelector(".et"), wk = el.querySelector(".wk");
+    const sync = () => { wk.hidden = t.value !== "w"; };
+    t.value = d.t === "w" ? "w" : "s";
+    el.querySelector(".e1").value = d.a || ""; el.querySelector(".e2").value = d.b || ""; el.querySelector(".e3").value = d.c || "";
+    sync(); t.onchange = sync;
+    el.querySelector(".del").onclick = () => el.remove();
+    ents.appendChild(el);
+  }
+  const collectEnts = () => [...ents.children].map(el => ({ t: el.querySelector(".et").value, a: el.querySelector(".e1").value, b: el.querySelector(".e2").value, c: el.querySelector(".e3").value }));
+
+  // ----- ideas list (not checked)
+  const sel = g("idexp");
+  sel.innerHTML = '<option value="">Choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("");
+  sel.onchange = () => {
+    const list = g("idlist"); list.innerHTML = "";
+    if (sel.value === "") return;
+    EXPS[+sel.value].steps.filter(x => x.flaw).forEach(x => {
+      const row = document.createElement("div"); row.className = "qr";
+      row.innerHTML = '<span class="q"></span><button data-t="s">Did not happen: strength</button><button data-t="w">Happened: weakness</button><span class="ad"></span>';
+      row.querySelector(".q").textContent = cap(x.problem) + ".";
+      row.querySelectorAll("button").forEach(b => b.onclick = () => {
+        const first = ents.children[0];
+        if (ents.children.length === 1 && first && !first.querySelector(".e1").value.trim()) first.remove();
+        addEnt({ t: b.dataset.t, a: b.dataset.t === "w" ? cap(x.problem) + "." : "Our method avoided this problem: " + x.problem + "." });
+        row.querySelectorAll("button").forEach(z => z.disabled = true);
+        row.querySelector(".ad").textContent = "added ✓";
+      });
+      list.appendChild(row);
+    });
+  };
+  g("addent").onclick = () => addEnt();
+  addEnt();
+  g("copyAll").onclick = async () => {
+    const E = collectEnts(), S = E.filter(e => e.t === "s" && e.a.trim()), W = E.filter(e => e.t === "w" && e.a.trim());
+    const txt = "5.1 Strengths of the method\n" + (S.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
+      + "\n\n5.2 Weaknesses and limitations\n" + (W.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
+      + "\n\n5.3 Realistic improvements\n" + (W.map((e, i) => (i + 1) + ". Improvement: " + e.b.trim() + "\n   How this makes the results more accurate: " + e.c.trim()).join("\n") || "(none yet)");
+    g("copied").textContent = (await copyText(txt)) ? "Copied!" : "Could not copy. Select the text in your boxes and copy it yourself.";
+  };
+
+  // ----- save and import
+  const msg = t => { g("svmsg").textContent = t; };
+  const val = id => g(id).value;
+  function collect(){ return { app: "criterion-c-companion", v: 1, saved: new Date().toISOString(), p1: { iv: val("hiv"), dv: val("hdv"), hy: val("hy") }, p2: { av: val("av") }, p4: { cc: val("cc") }, p5: { ents: collectEnts() } }; }
+  function apply(d){
+    if (!d || d.app !== "criterion-c-companion") throw new Error("bad file");
+    const set = (id, v) => { g(id).value = typeof v === "string" ? v : ""; };
+    const p1 = d.p1 || {};
+    set("hiv", p1.iv); set("hdv", p1.dv); set("hy", p1.hy); set("av", (d.p2 || {}).av); set("cc", (d.p4 || {}).cc);
+    ents.innerHTML = "";
+    const L = (((d.p5 || {}).ents) || []).slice(0, 50);
+    L.forEach(e => addEnt({ t: e.t, a: String(e.a || ""), b: String(e.b || ""), c: String(e.c || "") }));
+    if (!L.length) addEnt();
+  }
+  const esc = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const para = x => esc(x && x.trim() ? x : "—").replace(/\n/g, "<br>");
+  function htmlDoc(d){
+    const E = d.p5.ents, S = E.filter(e => e.t === "s" && e.a.trim()), W = E.filter(e => e.t === "w" && e.a.trim());
+    const li = L => L.map(e => "<li>" + para(e.a) + "</li>").join("") || "<li>—</li>";
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Criterion C: my work</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2733}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:1.6rem;border-bottom:1px solid #ccd}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px;text-align:left;vertical-align:top}</style></head><body><h1>Criterion C: my work</h1><p>Saved ' + esc(d.saved.slice(0, 10)) + '. You can import this file back into the Criterion C Companion to carry on.</p>'
+      + '<h2>Part 1: Hypothesis</h2><p><b>What I change:</b> ' + para(d.p1.iv) + '<br><b>What I measure:</b> ' + para(d.p1.dv) + '</p><p>' + para(d.p1.hy) + '</p>'
+      + '<h2>Part 4: Conclusion</h2><p>' + para(d.p4.cc) + '</p>'
+      + '<h2>Part 5.1: Strengths of the method</h2><ul>' + li(S) + '</ul>'
+      + '<h2>Part 5.2: Weaknesses and limitations</h2><ul>' + li(W) + '</ul>'
+      + '<h2>Part 5.3: Realistic improvements</h2><table><tr><th>Specific improvement to the method</th><th>How this makes the results more accurate</th></tr>' + (W.map(e => "<tr><td>" + para(e.b) + "</td><td>" + para(e.c) + "</td></tr>").join("") || "<tr><td>—</td><td>—</td></tr>") + '</table>'
+      + '<script type="application/json" id="cc-data">' + JSON.stringify(d).replace(/</g, "\\u003c") + '<\/script></body></html>';
+  }
+  let dl = null;
+  (async () => {
+    try { dl = await window.claude.use("downloads"); } catch (e) { dl = null; }
+    if (!dl) { g("dlj").hidden = true; g("dlh").hidden = true; msg("Downloads are not available here, but you can still import a file."); }
+  })();
+  function save(name, data){
+    if (!dl) return;
+    dl.save({ filename: name, data }).then(() => msg("Saved ✅"), e => msg(e && e.code === "declined" ? "" : "Could not save the file here. Try opening the page in a browser on a computer."));
+  }
+  g("dlj").onclick = () => save("criterion-c-work.json", JSON.stringify(collect(), null, 2));
+  g("dlh").onclick = () => save("criterion-c-work.html", htmlDoc(collect()));
+  g("impb").onclick = () => g("imp").click();
+  g("imp").onchange = () => {
+    const f = g("imp").files[0]; if (!f) return;
+    if (f.size > 2000000) { msg("That file is too big to be one of your saved files."); g("imp").value = ""; return; }
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        let txt = String(r.result);
+        if (/\.html?$/i.test(f.name) || /^\s*</.test(txt)) { const el = new DOMParser().parseFromString(txt, "text/html").getElementById("cc-data"); if (!el) throw new Error("no data"); txt = el.textContent; }
+        apply(JSON.parse(txt)); msg("Imported ✅");
+      } catch (e) { msg("That file could not be imported. Use a .json or .html file downloaded from this page."); }
+      g("imp").value = "";
+    };
+    r.readAsText(f);
+  };
+})();
 </script>
 </body>
 </html>
