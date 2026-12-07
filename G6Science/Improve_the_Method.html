@@ -192,7 +192,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   <section class="card">
     <h2>3. Write about your own method (Workbook Part 5)</h2>
-    <p class="tip">Use the ideas list or write your own. All <b>strengths</b> go in one box. Each <b>weakness</b> gets its own row. A strength is a problem that did <b>not</b> happen; a weakness is one that did. Avoid vague fixes like “be more careful” or “do more trials”. Nothing here is checked, so ask your teacher if you are unsure.</p>
+    <p class="tip">Use the ideas list or write your own. All <b>strengths</b> go in one box. Each <b>weakness</b> gets its own row. A strength is a problem that did <b>not</b> happen; a weakness is one that did. A strength adds the topic for you to finish, for example “Amount of water: …”. Avoid vague fixes like “be more careful” or “do more trials”. Nothing here is checked, so ask your teacher if you are unsure.</p>
     <div class="row"><select id="idexp" aria-label="Choose your experiment"></select></div>
     <div id="idlist" class="idl" hidden></div>
     <h3>Strengths of the method</h3>
@@ -489,6 +489,10 @@ renderAll();
   g("addw").onclick = () => addW();
   addW();
 
+  const TOPIC = { leak: "Sealing the bottle", time: "Time in the water", therm: "Water temperature", meas: "How the balloon was measured", bottle: "Bottle and balloon used",
+    water: "Amount of water", drops: "Number of drops of food colouring", judge: "Deciding when the change was finished", late: "Starting the stopwatch",
+    out: "Time out of the freezer", place: "Where the salt was placed", pip: "Measuring with the pipette", size: "Size of the ice cubes", timer: "Length of each test", sit: "Draining the meltwater", eye: "Measuring the salt", vol: "Measuring each salt",
+    amt: "Amount of sugar", temp: "Water temperature", stir: "Stirring speed and strength" };
   const sel = g("idexp");
   sel.innerHTML = '<option value="">Ideas: choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("");
   sel.onchange = () => {
@@ -499,7 +503,7 @@ renderAll();
       row.innerHTML = '<span class="q"></span><button data-t="s">✓ Strength</button><button data-t="w">✗ Weakness</button><span class="ad"></span>';
       row.querySelector(".q").textContent = cap(x.problem) + ".";
       row.querySelectorAll("button").forEach(b => b.onclick = () => {
-        if (b.dataset.t === "s") strs.value = (strs.value.trim() ? strs.value.replace(/\s+$/, "") + "\n" : "") + "• Our method avoided this problem: " + x.problem + ".";
+        if (b.dataset.t === "s") { strs.value = (strs.value.trim() ? strs.value.replace(/\s+$/, "") + "\n" : "") + "• " + (TOPIC[x.id] || cap(x.problem)) + ": "; strs.focus(); strs.setSelectionRange(strs.value.length, strs.value.length); }
         else {
           const f = wrows.children[0];
           if (wrows.children.length === 1 && f && !f.querySelector(".w1").value.trim()) f.remove();
