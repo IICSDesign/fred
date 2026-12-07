@@ -53,10 +53,20 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pb small{display:block;font-weight:400;font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 .pb[aria-current="page"]{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pb[aria-current="page"] small{color:#e6efff}
-@media(max-width:560px){.pb small{display:none}}
+@media(max-width:560px){.pb small{display:none}.pb{font-size:.78rem;padding:8px 2px}}
 .ent{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:var(--bg)}
 .ent label{display:block;margin-top:8px;font-weight:600;font-size:.9rem}
 .ent .row{margin:0}
+.wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 34px;gap:8px;align-items:start;margin-top:8px}
+.wh{font-weight:600;font-size:.85rem;color:var(--muted);margin-top:4px}
+.wrow{border-top:1px solid var(--line);padding-top:8px}
+.wg .x button{width:34px;padding:6px 0}
+.wg textarea{min-height:64px;width:100%;font-size:.92rem}
+.wg .lb{display:none;font-size:.8rem;color:var(--muted);font-weight:600}
+.idl{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:8px}
+.idl .qr{padding:4px 0;font-size:.92rem}
+.idl button{padding:4px 9px;font-size:.82rem}
+@media(max-width:640px){.wg{grid-template-columns:minmax(0,1fr) 34px}.wh{display:none}.wg .lb{display:block}.wg>div{grid-column:1}.wg>.x{grid-column:2;grid-row:1}}
 .part{display:none}.part.on{display:block}
 .pill{display:inline-block;background:#FEF3C7;color:#92400E;font-weight:700;font-size:.72rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
 .dt td,.dt th{text-align:center}.dt .av{font-weight:700;background:color-mix(in srgb,var(--ok) 18%,transparent)}
@@ -182,14 +192,15 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   <section class="card">
     <h2>3. Write about your own method (Workbook Part 5)</h2>
-    <p class="tip">Add a box for each strength or weakness of <b>your</b> method. Choose Strength or Weakness, then describe what happened. For a weakness, also write a specific improvement and how it makes your results more accurate. Avoid vague fixes like “be more careful” or “do more trials”. These boxes are <b>not checked</b>, so ask your teacher if you are unsure.</p>
-    <h3>Ideas: things that might go wrong</h3>
-    <p class="tip">Choose your experiment to see problems that often happen with it. Add each one to your boxes as a <b>strength</b> (it did not happen in your method) or a <b>weakness</b> (it did). These are only ideas. They are not checked, and your own words matter most.</p>
+    <p class="tip">Use the ideas list or write your own. All <b>strengths</b> go in one box. Each <b>weakness</b> gets its own row. A strength is a problem that did <b>not</b> happen; a weakness is one that did. Avoid vague fixes like “be more careful” or “do more trials”. Nothing here is checked, so ask your teacher if you are unsure.</p>
     <div class="row"><select id="idexp" aria-label="Choose your experiment"></select></div>
-    <div id="idlist"></div>
-    <h3>Your boxes</h3>
-    <div id="ents"></div>
-    <div class="row"><button class="primary" id="addent">➕ Add a box</button><button id="copyAll">📋 Copy everything</button><span id="copied" class="tip"></span></div>
+    <div id="idlist" class="idl" hidden></div>
+    <h3>Strengths of the method</h3>
+    <textarea id="strs" rows="4" placeholder="Write your strengths here, one on each line."></textarea>
+    <h3>Weaknesses and improvements</h3>
+    <div class="wg wh"><div>What happened</div><div>Specific improvement</div><div>How this makes the results more accurate</div><div></div></div>
+    <div id="wrows"></div>
+    <div class="row"><button class="primary" id="addw">➕ Add a weakness row</button><button id="copyAll">📋 Copy everything</button><span id="copied" class="tip"></span></div>
     </section>
     <div class="pn"><button data-go="4">← Part 4</button><span></span></div>
   </section>
@@ -464,47 +475,45 @@ renderAll();
     g("ccf").innerHTML = t.trim() ? c.map(x => (x[0] ? "✅ " : "⚠️ Missing: ") + x[1]).join("<br>") : "Write a sentence first.";
   };
 
-  // ----- own method boxes
-  const ents = g("ents");
-  function addEnt(d){
+  // ----- strengths box and weakness rows (nothing here is checked)
+  const strs = g("strs"), wrows = g("wrows");
+  function addW(d){
     d = d || {};
-    const el = document.createElement("div"); el.className = "ent";
-    el.innerHTML = '<div class="row"><select class="et" aria-label="Strength or weakness"><option value="s">Strength</option><option value="w">Weakness</option></select><button class="del" aria-label="Delete this box">✕</button></div><label>What happened in your method?</label><textarea class="e1" placeholder="Describe it in your own words."></textarea><div class="wk"><label>Specific improvement to the method</label><textarea class="e2"></textarea><label>How this makes the results more accurate</label><textarea class="e3"></textarea></div>';
-    const t = el.querySelector(".et"), wk = el.querySelector(".wk");
-    const sync = () => { wk.hidden = t.value !== "w"; };
-    t.value = d.t === "w" ? "w" : "s";
-    el.querySelector(".e1").value = d.a || ""; el.querySelector(".e2").value = d.b || ""; el.querySelector(".e3").value = d.c || "";
-    sync(); t.onchange = sync;
-    el.querySelector(".del").onclick = () => el.remove();
-    ents.appendChild(el);
+    const r = document.createElement("div"); r.className = "wg wrow";
+    r.innerHTML = '<div><span class="lb">What happened</span><textarea class="w1" rows="2"></textarea></div><div><span class="lb">Specific improvement</span><textarea class="w2" rows="2"></textarea></div><div><span class="lb">How this makes the results more accurate</span><textarea class="w3" rows="2"></textarea></div><div class="x"><button class="del" aria-label="Delete this row">✕</button></div>';
+    r.querySelector(".w1").value = d.a || ""; r.querySelector(".w2").value = d.b || ""; r.querySelector(".w3").value = d.c || "";
+    r.querySelector(".del").onclick = () => r.remove();
+    wrows.appendChild(r);
   }
-  const collectEnts = () => [...ents.children].map(el => ({ t: el.querySelector(".et").value, a: el.querySelector(".e1").value, b: el.querySelector(".e2").value, c: el.querySelector(".e3").value }));
+  const collectW = () => [...wrows.children].map(r => ({ a: r.querySelector(".w1").value, b: r.querySelector(".w2").value, c: r.querySelector(".w3").value }));
+  g("addw").onclick = () => addW();
+  addW();
 
-  // ----- ideas list (not checked)
   const sel = g("idexp");
-  sel.innerHTML = '<option value="">Choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("");
+  sel.innerHTML = '<option value="">Ideas: choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("");
   sel.onchange = () => {
-    const list = g("idlist"); list.innerHTML = "";
+    const list = g("idlist"); list.innerHTML = ""; list.hidden = sel.value === "";
     if (sel.value === "") return;
     EXPS[+sel.value].steps.filter(x => x.flaw).forEach(x => {
       const row = document.createElement("div"); row.className = "qr";
-      row.innerHTML = '<span class="q"></span><button data-t="s">Did not happen: strength</button><button data-t="w">Happened: weakness</button><span class="ad"></span>';
+      row.innerHTML = '<span class="q"></span><button data-t="s">✓ Strength</button><button data-t="w">✗ Weakness</button><span class="ad"></span>';
       row.querySelector(".q").textContent = cap(x.problem) + ".";
       row.querySelectorAll("button").forEach(b => b.onclick = () => {
-        const first = ents.children[0];
-        if (ents.children.length === 1 && first && !first.querySelector(".e1").value.trim()) first.remove();
-        addEnt({ t: b.dataset.t, a: b.dataset.t === "w" ? cap(x.problem) + "." : "Our method avoided this problem: " + x.problem + "." });
+        if (b.dataset.t === "s") strs.value = (strs.value.trim() ? strs.value.replace(/\s+$/, "") + "\n" : "") + "• Our method avoided this problem: " + x.problem + ".";
+        else {
+          const f = wrows.children[0];
+          if (wrows.children.length === 1 && f && !f.querySelector(".w1").value.trim()) f.remove();
+          addW({ a: cap(x.problem) + "." });
+        }
         row.querySelectorAll("button").forEach(z => z.disabled = true);
         row.querySelector(".ad").textContent = "added ✓";
       });
       list.appendChild(row);
     });
   };
-  g("addent").onclick = () => addEnt();
-  addEnt();
   g("copyAll").onclick = async () => {
-    const E = collectEnts(), S = E.filter(e => e.t === "s" && e.a.trim()), W = E.filter(e => e.t === "w" && e.a.trim());
-    const txt = "5.1 Strengths of the method\n" + (S.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
+    const W = collectW().filter(e => e.a.trim());
+    const txt = "5.1 Strengths of the method\n" + (strs.value.trim() || "(none yet)")
       + "\n\n5.2 Weaknesses and limitations\n" + (W.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
       + "\n\n5.3 Realistic improvements\n" + (W.map((e, i) => (i + 1) + ". Improvement: " + e.b.trim() + "\n   How this makes the results more accurate: " + e.c.trim()).join("\n") || "(none yet)");
     g("copied").textContent = (await copyText(txt)) ? "Copied!" : "Could not copy. Select the text in your boxes and copy it yourself.";
@@ -513,27 +522,27 @@ renderAll();
   // ----- save and import
   const msg = t => { g("svmsg").textContent = t; };
   const val = id => g(id).value;
-  function collect(){ return { app: "criterion-c-companion", v: 1, saved: new Date().toISOString(), p1: { iv: val("hiv"), dv: val("hdv"), hy: val("hy") }, p2: { av: val("av") }, p4: { cc: val("cc") }, p5: { ents: collectEnts() } }; }
+  function collect(){ return { app: "criterion-c-companion", v: 2, saved: new Date().toISOString(), p1: { iv: val("hiv"), dv: val("hdv"), hy: val("hy") }, p2: { av: val("av") }, p4: { cc: val("cc") }, p5: { strengths: strs.value, weaks: collectW() } }; }
   function apply(d){
     if (!d || d.app !== "criterion-c-companion") throw new Error("bad file");
     const set = (id, v) => { g(id).value = typeof v === "string" ? v : ""; };
-    const p1 = d.p1 || {};
+    const p1 = d.p1 || {}, p5 = d.p5 || {};
     set("hiv", p1.iv); set("hdv", p1.dv); set("hy", p1.hy); set("av", (d.p2 || {}).av); set("cc", (d.p4 || {}).cc);
-    ents.innerHTML = "";
-    const L = (((d.p5 || {}).ents) || []).slice(0, 50);
-    L.forEach(e => addEnt({ t: e.t, a: String(e.a || ""), b: String(e.b || ""), c: String(e.c || "") }));
-    if (!L.length) addEnt();
+    let st = typeof p5.strengths === "string" ? p5.strengths : "", W = Array.isArray(p5.weaks) ? p5.weaks : [];
+    if (Array.isArray(p5.ents)) { st = p5.ents.filter(e => e.t === "s" && e.a).map(e => "• " + e.a).join("\n"); W = p5.ents.filter(e => e.t === "w"); }
+    strs.value = st; wrows.innerHTML = "";
+    W.slice(0, 50).forEach(e => addW({ a: String(e.a || ""), b: String(e.b || ""), c: String(e.c || "") }));
+    if (!wrows.children.length) addW();
   }
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const para = x => esc(x && x.trim() ? x : "—").replace(/\n/g, "<br>");
   function htmlDoc(d){
-    const E = d.p5.ents, S = E.filter(e => e.t === "s" && e.a.trim()), W = E.filter(e => e.t === "w" && e.a.trim());
-    const li = L => L.map(e => "<li>" + para(e.a) + "</li>").join("") || "<li>—</li>";
+    const S = d.p5.strengths.split("\n").filter(x => x.trim()), W = d.p5.weaks.filter(e => e.a.trim());
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Criterion C: my work</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2733}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:1.6rem;border-bottom:1px solid #ccd}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px;text-align:left;vertical-align:top}</style></head><body><h1>Criterion C: my work</h1><p>Saved ' + esc(d.saved.slice(0, 10)) + '. You can import this file back into the Criterion C Companion to carry on.</p>'
       + '<h2>Part 1: Hypothesis</h2><p><b>What I change:</b> ' + para(d.p1.iv) + '<br><b>What I measure:</b> ' + para(d.p1.dv) + '</p><p>' + para(d.p1.hy) + '</p>'
       + '<h2>Part 4: Conclusion</h2><p>' + para(d.p4.cc) + '</p>'
-      + '<h2>Part 5.1: Strengths of the method</h2><ul>' + li(S) + '</ul>'
-      + '<h2>Part 5.2: Weaknesses and limitations</h2><ul>' + li(W) + '</ul>'
+      + '<h2>Part 5.1: Strengths of the method</h2><ul>' + (S.map(x => "<li>" + para(x.replace(/^\s*[•\-]\s*/, "")) + "</li>").join("") || "<li>—</li>") + '</ul>'
+      + '<h2>Part 5.2: Weaknesses and limitations</h2><ul>' + (W.map(e => "<li>" + para(e.a) + "</li>").join("") || "<li>—</li>") + '</ul>'
       + '<h2>Part 5.3: Realistic improvements</h2><table><tr><th>Specific improvement to the method</th><th>How this makes the results more accurate</th></tr>' + (W.map(e => "<tr><td>" + para(e.b) + "</td><td>" + para(e.c) + "</td></tr>").join("") || "<tr><td>—</td><td>—</td></tr>") + '</table>'
       + '<script type="application/json" id="cc-data">' + JSON.stringify(d).replace(/</g, "\\u003c") + '<\/script></body></html>';
   }
