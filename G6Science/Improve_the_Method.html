@@ -66,7 +66,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .idl{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:0 10px;margin-top:8px}
 .idl .qr{padding:4px 0;font-size:.92rem}
 .idl button{padding:4px 9px;font-size:.82rem}
-@media(max-width:640px){.wg{grid-template-columns:minmax(0,1fr) 34px}.wh{display:none}.wg .lb{display:block}.wg>div{grid-column:1}.wg>.x{grid-column:2;grid-row:1}}
+.wg.two{grid-template-columns:repeat(2,minmax(0,1fr)) 34px}
+.tipbox{border:1px dashed var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.tipbox label{color:var(--muted);font-size:.9rem}
+@media(max-width:640px){.wg,.wg.two{grid-template-columns:minmax(0,1fr) 34px}.wh{display:none}.wg .lb{display:block}.wg>div{grid-column:1}.wg>.x{grid-column:2;grid-row:1}}
 .part{display:none}.part.on{display:block}
 .pill{display:inline-block;background:#FEF3C7;color:#92400E;font-weight:700;font-size:.72rem;padding:4px 10px;border-radius:999px;vertical-align:middle}
 .dt td,.dt th{text-align:center}.dt .av{font-weight:700;background:color-mix(in srgb,var(--ok) 18%,transparent)}
@@ -192,11 +195,18 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   <section class="card">
     <h2>3. Write about your own method (Workbook Part 5)</h2>
-    <p class="tip">Use the ideas list or write your own. All <b>strengths</b> go in one box. Each <b>weakness</b> gets its own row. A strength is a problem that did <b>not</b> happen; a weakness is one that did. A strength adds the topic for you to finish, for example “Amount of water: …”. Avoid vague fixes like “be more careful” or “do more trials”. Nothing here is checked, so ask your teacher if you are unsure.</p>
+    <p class="tip">Use the ideas list or write your own. Each <b>strength</b> gets a row with a “how” box. Each <b>weakness</b> gets its own row. A strength is a problem that did <b>not</b> happen; a weakness is one that did. A strength adds the topic for you to finish, for example “Amount of water: …”. Avoid vague fixes like “be more careful” or “do more trials”. Nothing here is checked, so ask your teacher if you are unsure.</p>
     <div class="row"><select id="idexp" aria-label="Choose your experiment"></select></div>
+    <div id="otherp" class="tipbox" hidden>
+      <p class="tip" style="margin:0 0 6px">Think about your <b>independent variable</b> (what you changed), your <b>dependent variable</b> (what you measured) and your <b>controlled variables</b> (what you kept the same). Add each one that matters as a strength or a weakness.</p>
+      <div class="row" style="margin:0 0 6px"><label>Independent variable: <input type="text" id="oiv"></label><label>Dependent variable: <input type="text" id="odv"></label></div>
+      <div class="row" style="margin:0"><label style="flex:1;min-width:220px">Controlled variables: <input type="text" id="ocv" placeholder="separate each one with a comma" style="width:100%"></label><button id="omk">Make my list</button></div>
+    </div>
     <div id="idlist" class="idl" hidden></div>
     <h3>Strengths of the method</h3>
-    <textarea id="strs" rows="4" placeholder="Write your strengths here, one on each line."></textarea>
+    <div class="wg wh two"><div>Strength</div><div>How did you do this?</div><div></div></div>
+    <div id="srows"></div>
+    <div class="row"><button id="adds">➕ Add a strength row</button></div>
     <h3>Weaknesses and improvements</h3>
     <div class="wg wh"><div>What happened</div><div>Specific improvement</div><div>How this makes the results more accurate</div><div></div></div>
     <div id="wrows"></div>
@@ -476,14 +486,27 @@ renderAll();
   };
 
   // ----- strengths box and weakness rows (nothing here is checked)
-  const strs = g("strs"), wrows = g("wrows");
-  function addW(d){
+  const srows = g("srows"), wrows = g("wrows");
+  function addS(d, focus){
+    d = d || {};
+    const r = document.createElement("div"); r.className = "wg wrow two";
+    r.innerHTML = '<div><span class="lb">Strength</span><textarea class="s1" rows="2"></textarea></div><div><span class="lb">How did you do this?</span><textarea class="s2" rows="2" placeholder="How did you do this?"></textarea></div><div class="x"><button class="del" aria-label="Delete this row">✕</button></div>';
+    r.querySelector(".s1").value = d.a || ""; r.querySelector(".s2").value = d.b || "";
+    r.querySelector(".del").onclick = () => r.remove();
+    srows.appendChild(r);
+    if (focus) { const t = r.querySelector(".s2"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+  }
+  const collectS = () => [...srows.children].map(r => ({ a: r.querySelector(".s1").value, b: r.querySelector(".s2").value }));
+  g("adds").onclick = () => addS();
+  addS();
+  function addW(d, focus){
     d = d || {};
     const r = document.createElement("div"); r.className = "wg wrow";
     r.innerHTML = '<div><span class="lb">What happened</span><textarea class="w1" rows="2"></textarea></div><div><span class="lb">Specific improvement</span><textarea class="w2" rows="2"></textarea></div><div><span class="lb">How this makes the results more accurate</span><textarea class="w3" rows="2"></textarea></div><div class="x"><button class="del" aria-label="Delete this row">✕</button></div>';
     r.querySelector(".w1").value = d.a || ""; r.querySelector(".w2").value = d.b || ""; r.querySelector(".w3").value = d.c || "";
     r.querySelector(".del").onclick = () => r.remove();
     wrows.appendChild(r);
+    if (focus) { const t = r.querySelector(".w1"); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
   }
   const collectW = () => [...wrows.children].map(r => ({ a: r.querySelector(".w1").value, b: r.querySelector(".w2").value, c: r.querySelector(".w3").value }));
   g("addw").onclick = () => addW();
@@ -494,30 +517,40 @@ renderAll();
     out: "Time out of the freezer", place: "Where the salt was placed", pip: "Measuring with the pipette", size: "Size of the ice cubes", timer: "Length of each test", sit: "Draining the meltwater", eye: "Measuring the salt", vol: "Measuring each salt",
     amt: "Amount of sugar", temp: "Water temperature", stir: "Stirring speed and strength" };
   const sel = g("idexp");
-  sel.innerHTML = '<option value="">Ideas: choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("");
-  sel.onchange = () => {
-    const list = g("idlist"); list.innerHTML = ""; list.hidden = sel.value === "";
-    if (sel.value === "") return;
-    EXPS[+sel.value].steps.filter(x => x.flaw).forEach(x => {
+  sel.innerHTML = '<option value="">Ideas: choose your experiment…</option>' + EXPS.map((e, i) => '<option value="' + i + '">' + e.name + '</option>').join("") + '<option value="other">Another experiment (my own)</option>';
+  function showItems(items){
+    const list = g("idlist"); list.innerHTML = ""; list.hidden = !items.length;
+    items.forEach(it => {
       const row = document.createElement("div"); row.className = "qr";
       row.innerHTML = '<span class="q"></span><button data-t="s">✓ Strength</button><button data-t="w">✗ Weakness</button><span class="ad"></span>';
-      row.querySelector(".q").textContent = cap(x.problem) + ".";
+      row.querySelector(".q").textContent = it.text;
       row.querySelectorAll("button").forEach(b => b.onclick = () => {
-        if (b.dataset.t === "s") { strs.value = (strs.value.trim() ? strs.value.replace(/\s+$/, "") + "\n" : "") + "• " + (TOPIC[x.id] || cap(x.problem)) + ": "; strs.focus(); strs.setSelectionRange(strs.value.length, strs.value.length); }
-        else {
-          const f = wrows.children[0];
-          if (wrows.children.length === 1 && f && !f.querySelector(".w1").value.trim()) f.remove();
-          addW({ a: cap(x.problem) + "." });
-        }
+        if (b.dataset.t === "s") { const f = srows.children[0]; if (srows.children.length === 1 && f && !f.querySelector(".s1").value.trim() && !f.querySelector(".s2").value.trim()) f.remove(); addS({ a: it.strong }, true); }
+        else { const f = wrows.children[0]; if (wrows.children.length === 1 && f && !f.querySelector(".w1").value.trim()) f.remove(); addW({ a: it.weak }, true); }
         row.querySelectorAll("button").forEach(z => z.disabled = true);
         row.querySelector(".ad").textContent = "added ✓";
       });
       list.appendChild(row);
     });
+  }
+  sel.onchange = () => {
+    const o = sel.value === "other";
+    g("otherp").hidden = !o;
+    if (o) { g("oiv").value = val("hiv"); g("odv").value = val("hdv"); showItems([]); return; }
+    if (sel.value === "") { showItems([]); return; }
+    showItems(EXPS[+sel.value].steps.filter(x => x.flaw).map(x => ({ text: cap(x.problem) + ".", strong: TOPIC[x.id] || cap(x.problem), weak: cap(x.problem) + "." })));
+  };
+  g("omk").onclick = () => {
+    const iv = g("oiv").value.trim(), dv = g("odv").value.trim(), cvs = g("ocv").value.split(",").map(x => x.trim()).filter(Boolean), items = [];
+    if (iv) items.push({ text: "Independent variable: " + iv, strong: "Changing the independent variable (" + iv + ")", weak: "Changing the independent variable (" + iv + "): " });
+    if (dv) items.push({ text: "Dependent variable: " + dv, strong: "Measuring the dependent variable (" + dv + ")", weak: "Measuring the dependent variable (" + dv + "): " });
+    cvs.forEach(c => items.push({ text: "Controlled variable: " + c, strong: "Keeping " + c + " the same", weak: "Keeping " + c + " the same: " }));
+    showItems(items);
+    if (!items.length) { const l = g("idlist"); l.hidden = false; l.textContent = "Type your variables above first."; }
   };
   g("copyAll").onclick = async () => {
-    const W = collectW().filter(e => e.a.trim());
-    const txt = "5.1 Strengths of the method\n" + (strs.value.trim() || "(none yet)")
+    const W = collectW().filter(e => e.a.trim()), S = collectS().filter(e => e.a.trim() || e.b.trim());
+    const txt = "5.1 Strengths of the method\n" + (S.map(e => "• " + e.a.trim() + (e.b.trim() ? " (How: " + e.b.trim() + ")" : "")).join("\n") || "(none yet)")
       + "\n\n5.2 Weaknesses and limitations\n" + (W.map(e => "• " + e.a.trim()).join("\n") || "(none yet)")
       + "\n\n5.3 Realistic improvements\n" + (W.map((e, i) => (i + 1) + ". Improvement: " + e.b.trim() + "\n   How this makes the results more accurate: " + e.c.trim()).join("\n") || "(none yet)");
     g("copied").textContent = (await copyText(txt)) ? "Copied!" : "Could not copy. Select the text in your boxes and copy it yourself.";
@@ -526,26 +559,29 @@ renderAll();
   // ----- save and import
   const msg = t => { g("svmsg").textContent = t; };
   const val = id => g(id).value;
-  function collect(){ return { app: "criterion-c-companion", v: 2, saved: new Date().toISOString(), p1: { iv: val("hiv"), dv: val("hdv"), hy: val("hy") }, p2: { av: val("av") }, p4: { cc: val("cc") }, p5: { strengths: strs.value, weaks: collectW() } }; }
+  function collect(){ return { app: "criterion-c-companion", v: 3, saved: new Date().toISOString(), p1: { iv: val("hiv"), dv: val("hdv"), hy: val("hy") }, p2: { av: val("av") }, p4: { cc: val("cc") }, p5: { strengths: collectS(), weaks: collectW() } }; }
   function apply(d){
     if (!d || d.app !== "criterion-c-companion") throw new Error("bad file");
     const set = (id, v) => { g(id).value = typeof v === "string" ? v : ""; };
     const p1 = d.p1 || {}, p5 = d.p5 || {};
     set("hiv", p1.iv); set("hdv", p1.dv); set("hy", p1.hy); set("av", (d.p2 || {}).av); set("cc", (d.p4 || {}).cc);
-    let st = typeof p5.strengths === "string" ? p5.strengths : "", W = Array.isArray(p5.weaks) ? p5.weaks : [];
-    if (Array.isArray(p5.ents)) { st = p5.ents.filter(e => e.t === "s" && e.a).map(e => "• " + e.a).join("\n"); W = p5.ents.filter(e => e.t === "w"); }
-    strs.value = st; wrows.innerHTML = "";
+    let S = Array.isArray(p5.strengths) ? p5.strengths : [], W = Array.isArray(p5.weaks) ? p5.weaks : [];
+    if (typeof p5.strengths === "string") S = p5.strengths.split("\n").map(x => x.replace(/^\s*[•\-]\s*/, "").trim()).filter(Boolean).map(a => ({ a, b: "" }));
+    if (Array.isArray(p5.ents)) { S = p5.ents.filter(e => e.t === "s" && e.a).map(e => ({ a: e.a, b: "" })); W = p5.ents.filter(e => e.t === "w"); }
+    srows.innerHTML = ""; S.slice(0, 50).forEach(e => addS({ a: String(e.a || ""), b: String(e.b || "") }));
+    if (!srows.children.length) addS();
+    wrows.innerHTML = "";
     W.slice(0, 50).forEach(e => addW({ a: String(e.a || ""), b: String(e.b || ""), c: String(e.c || "") }));
     if (!wrows.children.length) addW();
   }
   const esc = x => String(x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const para = x => esc(x && x.trim() ? x : "—").replace(/\n/g, "<br>");
   function htmlDoc(d){
-    const S = d.p5.strengths.split("\n").filter(x => x.trim()), W = d.p5.weaks.filter(e => e.a.trim());
+    const S = d.p5.strengths.filter(e => e.a.trim() || e.b.trim()), W = d.p5.weaks.filter(e => e.a.trim());
     return '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Criterion C: my work</title><style>body{font-family:system-ui,sans-serif;max-width:780px;margin:2rem auto;padding:0 1rem;line-height:1.5;color:#1d2733}h1{font-size:1.5rem}h2{font-size:1.15rem;margin-top:1.6rem;border-bottom:1px solid #ccd}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccd;padding:6px;text-align:left;vertical-align:top}</style></head><body><h1>Criterion C: my work</h1><p>Saved ' + esc(d.saved.slice(0, 10)) + '. You can import this file back into the Criterion C Companion to carry on.</p>'
       + '<h2>Part 1: Hypothesis</h2><p><b>What I change:</b> ' + para(d.p1.iv) + '<br><b>What I measure:</b> ' + para(d.p1.dv) + '</p><p>' + para(d.p1.hy) + '</p>'
       + '<h2>Part 4: Conclusion</h2><p>' + para(d.p4.cc) + '</p>'
-      + '<h2>Part 5.1: Strengths of the method</h2><ul>' + (S.map(x => "<li>" + para(x.replace(/^\s*[•\-]\s*/, "")) + "</li>").join("") || "<li>—</li>") + '</ul>'
+      + '<h2>Part 5.1: Strengths of the method</h2><ul>' + (S.map(e => "<li>" + para(e.a) + (e.b.trim() ? " <i>How:</i> " + para(e.b) : "") + "</li>").join("") || "<li>—</li>") + '</ul>'
       + '<h2>Part 5.2: Weaknesses and limitations</h2><ul>' + (W.map(e => "<li>" + para(e.a) + "</li>").join("") || "<li>—</li>") + '</ul>'
       + '<h2>Part 5.3: Realistic improvements</h2><table><tr><th>Specific improvement to the method</th><th>How this makes the results more accurate</th></tr>' + (W.map(e => "<tr><td>" + para(e.b) + "</td><td>" + para(e.c) + "</td></tr>").join("") || "<tr><td>—</td><td>—</td></tr>") + '</table>'
       + '<script type="application/json" id="cc-data">' + JSON.stringify(d).replace(/</g, "\\u003c") + '<\/script></body></html>';
