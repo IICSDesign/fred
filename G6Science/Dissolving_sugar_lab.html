@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dissolving sugar lab</title>
+<meta name="claude:search" content="An interactive science lab simulation of sugar dissolving in water. Students run three beakers side by side, sped up, over three trials. Experiment 1 changes the water temperature; experiment 2 changes the sugar particle size (cube, granulated, powdered). Students time each beaker and record results themselves in a table.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F4;--panel:#fff;--ink:#13343B;--muted:#53706F;--line:#C9D8DB;--accent:#0F6E7E;--accent-ink:#fff;--water:#9ED3E6;--glass:#7F9DA5;--sugar:#FFF7E6;--sugar-edge:#C9A66B;--focus:#C2410C;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1D21;--panel:#172A30;--ink:#E3F0F2;--muted:#93AEB3;--line:#2B4249;--accent:#4FC0D4;--accent-ink:#06242A;--water:#2F6F86;--glass:#6F9099;--sugar:#F2EBDD;--sugar-edge:#B58E52;--focus:#FDBA74;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1D21;--panel:#172A30;--ink:#E3F0F2;--muted:#93AEB3;--line:#2B4249;--accent:#4FC0D4;--accent-ink:#06242A;--water:#2F6F86;--glass:#6F9099;--sugar:#F2EBDD;--sugar-edge:#B58E52;--focus:#FDBA74;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 6px}
+h2{font-size:1.15rem;margin:0 0 8px}
+p{margin:0 0 10px}
+.lead{color:var(--muted);max-width:60ch}
+.tabs{display:flex;gap:8px;margin:18px 0 14px;flex-wrap:wrap}
+.tab,.btn,select,input{font:inherit;color:inherit}
+.tab{padding:10px 16px;border:2px solid var(--line);background:var(--panel);border-radius:10px;cursor:pointer;font-weight:700}
+.tab[aria-selected="true"]{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.setup{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+@media(max-width:620px){.setup{grid-template-columns:1fr}}
+.fixed li{margin-bottom:2px}
+ul{margin:0;padding-left:20px}
+label{display:block;font-weight:700;font-size:.95rem;margin-bottom:2px}
+input[type=number]{width:100%;padding:8px 10px;border:2px solid var(--line);border-radius:8px;background:var(--bg)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bench{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cell{text-align:center}
+.cell .name{font-weight:700;font-size:1.05rem;min-height:1.6em}
+.cell canvas{width:100%;max-width:260px;aspect-ratio:220/290;display:block;margin:0 auto}
+.clock{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums}
+.clock.done{color:var(--accent)}
+.state{font-size:.9rem;color:var(--muted);min-height:1.4em}
+.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.group{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.btn{padding:10px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.trial{padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700}
+.trial[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+select{padding:8px;border:2px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:6px;text-align:center;border-bottom:1px solid var(--line)}
+th{font-size:.95rem}
+td input{text-align:center}
+.note{font-size:.92rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hidden{display:none}
+@media print{.controls,.tabs{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Dissolving sugar</h1>
+<p class="lead">Watch three beakers of water at the same time. Time how long it takes for all the sugar to disappear, then record it in your table. The simulation runs faster than real life.</p>
+
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" id="tab-temp" aria-selected="true">Experiment 1: temperature</button>
+  <button class="tab" role="tab" id="tab-size" aria-selected="false">Experiment 2: particle size</button>
+</div>
+
+<section class="panel setup">
+  <div>
+    <h2 id="changes-h">What we change</h2>
+    <p id="changes-p"></p>
+    <div id="temp-inputs" class="row3"></div>
+    <div id="size-input" class="hidden"><label for="sizeT">Water temperature (°C)</label><input id="sizeT" type="number" min="0" max="95" value="25"></div>
+  </div>
+  <div>
+    <h2>What stays the same</h2>
+    <ul class="fixed" id="same"></ul>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="bench" id="bench"></div>
+</section>
+
+<section class="panel controls">
+  <div class="group" role="group" aria-label="Trial">
+    <span><strong>Trial</strong></span>
+    <button class="trial" data-t="1" aria-pressed="true">1</button>
+    <button class="trial" data-t="2" aria-pressed="false">2</button>
+    <button class="trial" data-t="3" aria-pressed="false">3</button>
+  </div>
+  <div class="group">
+    <label for="speed" style="margin:0">Speed</label>
+    <select id="speed"><option value="5">5×</option><option value="20" selected>20×</option><option value="60">60×</option></select>
+  </div>
+  <div class="group">
+    <button class="btn" id="start">Start</button>
+    <button class="btn alt" id="reset">Reset</button>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Your results: time to dissolve (seconds)</h2>
+  <p class="note">Read each clock when the sugar has fully disappeared and type it in. Do all three trials, then look for a pattern.</p>
+  <div id="tables"></div>
+</section>
+</main>
+
+<script>
+(function(){
+var FORMS={cube:{name:'Sugar cube',f:5},gran:{name:'Granulated sugar',f:1,n:70,r:[2,3.1]},powder:{name:'Powdered sugar',f:0.2,n:320,r:[0.9,1.4]}};
+var BASE=90, W=220, H=290, X0=34, X1=186, YT=74, YB=262;
+var mode='temp', trial=1, running=false, speed=20, B=[];
+var temps=[5,25,60], sizeT=25;
+var $=function(s){return document.querySelector(s)};
+var rate=function(T){return Math.pow(2,(25-T)/15)};
+var rnd=function(a,b){return a+Math.random()*(b-a)};
+var fmt=function(s){return Math.floor(s)+' s'};
+var forms=['cube','gran','powder'];
+
+function conds(){
+  if(mode==='temp') return temps.map(function(T,i){return {T:T,form:'gran',name:T+' °C',label:'Beaker '+'ABC'[i]}});
+  return forms.map(function(f,i){return {T:sizeT,form:f,name:FORMS[f].name,label:'Beaker '+'ABC'[i]}});
+}
+
+function build(){
+  var c=conds(), bench=$('#bench'); bench.innerHTML='';
+  B=c.map(function(cd,i){
+    var cell=document.createElement('div'); cell.className='cell';
+    cell.innerHTML='<div class="name">'+cd.name+'</div><canvas width="'+W*2+'" height="'+H*2+'" role="img" aria-label="'+cd.label+': '+cd.name+', water at '+cd.T+' degrees Celsius"></canvas><div class="clock">0 s</div><div class="state">'+cd.label+'</div>';
+    bench.appendChild(cell);
+    var cv=cell.querySelector('canvas'), ctx=cv.getContext('2d'); ctx.scale(2,2);
+    var form=FORMS[cd.form], b={T:cd.T,form:cd.form,ctx:ctx,clock:cell.querySelector('.clock'),state:cell.querySelector('.state'),label:cd.label,
+      total:BASE*form.f*rate(cd.T)*rnd(0.88,1.14),t:0,p:0,done:false,grains:[],dots:[]};
+    if(cd.form!=='cube'){
+      for(var k=0;k<form.n;k++){
+        var r=rnd(form.r[0],form.r[1]), x=110+(Math.random()+Math.random()-1)*42;
+        var hump=Math.max(0,1-Math.abs(x-110)/44)*(cd.form==='gran'?11:8);
+        b.grains.push({x:x,y:YB-r-Math.random()*hump,r:r,th:Math.random()});
+      }
+    }
+    return b;
+  });
+  updateTables();
+}
+
+function colors(){var s=getComputedStyle(document.documentElement),g=function(n){return s.getPropertyValue(n).trim()};
+  return {water:g('--water'),glass:g('--glass'),sugar:g('--sugar'),edge:g('--sugar-edge'),ink:g('--muted')}}
+
+function step(b,dt){
+  if(b.done) return;
+  b.t+=dt*speed;
+  var p=Math.min(1,b.t/b.total), dp=p-b.p; b.p=p;
+  if(b.form==='cube'){
+    var n=Math.round(dp*260);
+    for(var i=0;i<n&&b.dots.length<400;i++){var s=44*Math.cbrt(Math.max(0,1-p));
+      b.dots.push({x:110+rnd(-s/2,s/2),y:YB-rnd(0,s),vx:0,vy:0});}
+  } else {
+    b.grains=b.grains.filter(function(g){
+      if(g.th<=p){ if(b.dots.length<420) b.dots.push({x:g.x,y:g.y,vx:0,vy:0}); return false;} return true;});
+  }
+  var j=0.25+b.T/50;
+  b.dots.forEach(function(d){
+    d.vx=d.vx*0.8+(Math.random()-0.5)*j; d.vy=d.vy*0.8+(Math.random()-0.5)*j-0.01;
+    d.x+=d.vx; d.y+=d.vy;
+    if(d.x<X0){d.x=X0;d.vx*=-1} if(d.x>X1){d.x=X1;d.vx*=-1}
+    if(d.y<YT){d.y=YT;d.vy*=-1} if(d.y>YB){d.y=YB;d.vy*=-1}
+  });
+  if(p>=1){b.done=true;b.t=b.total;b.grains=[];b.clock.classList.add('done');b.state.textContent=b.label+': all dissolved';}
+  b.clock.textContent=fmt(b.t);
+}
+
+function draw(b,C){
+  var x=b.ctx; x.clearRect(0,0,W,H);
+  x.fillStyle=C.water; x.globalAlpha=0.6; x.fillRect(31,YT,158,YB+6-YT+0); x.globalAlpha=1;
+  if(b.T>25){x.fillStyle='rgba(255,140,60,'+Math.min(0.16,(b.T-25)/250)+')';x.fillRect(31,YT,158,YB+6-YT);}
+  if(b.T<25){x.fillStyle='rgba(110,180,255,'+Math.min(0.18,(25-b.T)/130)+')';x.fillRect(31,YT,158,YB+6-YT);}
+  x.strokeStyle=C.ink; x.lineWidth=1; x.fillStyle=C.ink; x.font='10px sans-serif';
+  [[YT,'200 mL'],[118,''],[162,''],[206,'']].forEach(function(t){x.beginPath();x.moveTo(31,t[0]);x.lineTo(t[1]?44:40,t[0]);x.stroke();if(t[1])x.fillText(t[1],48,t[0]-3);});
+  x.fillStyle=C.edge; x.globalAlpha=0.7;
+  b.dots.forEach(function(d){x.beginPath();x.arc(d.x,d.y,1.5,0,6.283);x.fill();});
+  x.globalAlpha=1;
+  if(b.form==='cube'){
+    var s=44*Math.cbrt(Math.max(0,1-b.p));
+    if(s>0.6){x.fillStyle=C.sugar;x.strokeStyle=C.edge;x.lineWidth=1.5;x.fillRect(110-s/2,YB-s,s,s);x.strokeRect(110-s/2,YB-s,s,s);}
+  } else {
+    x.fillStyle=C.sugar; x.strokeStyle=C.edge; x.lineWidth=0.5;
+    b.grains.forEach(function(g){x.beginPath();x.arc(g.x,g.y,g.r,0,6.283);x.fill();x.stroke();});
+  }
+  x.strokeStyle=C.glass; x.lineWidth=3; x.lineJoin='round'; x.beginPath();
+  x.moveTo(30,36);x.lineTo(30,258);x.quadraticCurveTo(30,268,40,268);x.lineTo(180,268);x.quadraticCurveTo(190,268,190,258);x.lineTo(190,36);x.stroke();
+}
+
+var last=0;
+function frame(ts){
+  var dt=Math.min(0.05,(ts-last)/1000); last=ts;
+  if(running){B.forEach(function(b){step(b,dt)}); if(B.every(function(b){return b.done})){running=false;$('#start').disabled=false;$('#start').textContent='Run again';}}
+  var C=colors(); B.forEach(function(b){draw(b,C)});
+  requestAnimationFrame(frame);
+}
+
+function updateTables(){
+  var heads=conds().map(function(c){return c.name});
+  var t=document.querySelector('#tbl-'+mode); if(!t) return;
+  t.querySelectorAll('th.h').forEach(function(th,i){th.textContent=heads[i]});
+}
+function makeTable(id){
+  var d=document.createElement('div'); d.id='tbl-wrap-'+id; if(id!=='temp') d.className='hidden';
+  var h='<table id="tbl-'+id+'"><thead><tr><th></th>'+'<th class="h"></th>'.repeat(3)+'</tr></thead><tbody>';
+  for(var r=1;r<=3;r++){h+='<tr><th scope="row">Trial '+r+'</th>';for(var c=0;c<3;c++)h+='<td><input type="number" min="0" aria-label="Trial '+r+', beaker '+'ABC'[c]+'" placeholder="s"></td>';h+='</tr>';}
+  d.innerHTML=h+'</tbody></table>'; $('#tables').appendChild(d);
+}
+
+function tempInputs(){
+  var w=$('#temp-inputs');
+  temps.forEach(function(T,i){var d=document.createElement('div');d.innerHTML='<label for="t'+i+'">Beaker '+'ABC'[i]+' (°C)</label><input id="t'+i+'" type="number" min="0" max="95" value="'+T+'">';w.appendChild(d);
+    d.querySelector('input').addEventListener('change',function(e){var v=parseFloat(e.target.value);if(isNaN(v))v=T;v=Math.max(0,Math.min(95,v));e.target.value=v;temps[i]=v;reset();});});
+}
+
+function setMode(m){
+  mode=m; ['temp','size'].forEach(function(k){$('#tab-'+k).setAttribute('aria-selected',k===m);$('#tbl-wrap-'+k).classList.toggle('hidden',k!==m);});
+  $('#temp-inputs').classList.toggle('hidden',m!=='temp'); $('#size-input').classList.toggle('hidden',m!=='size');
+  if(m==='temp'){
+    $('#changes-p').textContent='Water temperature. Change the three temperatures if you want to test different ones.';
+    $('#same').innerHTML='<li>200 mL of water in each beaker</li><li>10 g of granulated sugar</li><li>No stirring</li>';
+  } else {
+    $('#changes-p').textContent='Particle size of the sugar. Smaller pieces have more surface area touching the water.';
+    $('#same').innerHTML='<li>200 mL of water in each beaker</li><li>10 g of sugar</li><li>Same water temperature</li><li>No stirring</li>';
+  }
+  reset();
+}
+
+function reset(){running=false;$('#start').disabled=false;$('#start').textContent='Start';build();}
+function start(){build();running=true;$('#start').disabled=true;}
+
+$('#tab-temp').onclick=function(){setMode('temp')};
+$('#tab-size').onclick=function(){setMode('size')};
+$('#start').onclick=start; $('#reset').onclick=reset;
+$('#speed').onchange=function(e){speed=+e.target.value};
+$('#sizeT').onchange=function(e){var v=parseFloat(e.target.value);if(isNaN(v))v=25;v=Math.max(0,Math.min(95,v));e.target.value=v;sizeT=v;reset();};
+document.querySelectorAll('.trial').forEach(function(b){b.onclick=function(){trial=+b.dataset.t;document.querySelectorAll('.trial').forEach(function(o){o.setAttribute('aria-pressed',o===b)});reset();};});
+
+makeTable('temp'); makeTable('size'); tempInputs(); setMode('temp');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
